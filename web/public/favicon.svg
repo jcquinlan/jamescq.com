@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="12" fill="#3d352e" />
-  <text x="32" y="42" text-anchor="middle" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="-1.5" fill="#f5f0eb">jcq</text>
+  <!-- Each letter in the colour it has in the header wordmark (the night-kitchen magnet colours in site.css). -->
+  <text x="32" y="42" text-anchor="middle" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="-1.5"><tspan fill="#e2644e">j</tspan><tspan fill="#f0c44a">c</tspan><tspan fill="#7fba6a">q</tspan></text>
 </svg>
