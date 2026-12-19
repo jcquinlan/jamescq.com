@@ -35,7 +35,7 @@ const level = () => LOUDEST * loud ** 2 * (walled ? 0.5 : 0.14 + 0.86 * close * 
 
 function make() {
   const audio = new AudioContext(), player = new Audio()
-  player.preload = 'auto'
+  player.preload = 'none'                         // a click of a switch sets this up too, and should not fetch a song
   const cue = () => { if (TRACKS.length) player.src = TRACKS[((station % TRACKS.length) + TRACKS.length) % TRACKS.length] }
   player.addEventListener('ended', () => { station++; cue(); player.play() })
   cue()
@@ -132,6 +132,14 @@ export function clunk(on) {
   radio().audio.resume()
   tick({ pitch: on ? 2600 : 2100, sharp: 1.2, lasts: 0.03, loud: 0.3 })
   tick({ pitch: on ? 240 : 190, sharp: 3, lasts: 0.09, loud: 0.5, after: 0.004 })
+}
+// The light switch on the wall, which is what changing between light and dark
+// is: the snap of the toggle, then the plate knocking. Up for on, a little higher.
+export function lightSwitch(on) {
+  if (muted) return                                // nothing would be heard, so nothing is set up
+  radio().audio.resume()
+  tick({ pitch: on ? 3600 : 3000, sharp: 1.5, lasts: 0.015, loud: 0.5 })
+  tick({ pitch: on ? 900 : 760, sharp: 4, lasts: 0.05, loud: 0.6, after: 0.012 })
 }
 // A knob going over a detent. `firm` is 0 to 1, and even 1 is barely there.
 export function click(firm) {

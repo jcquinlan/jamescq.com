@@ -106,6 +106,7 @@ const path = Astro.url.pathname
     document.querySelector('#theme-toggle')!.addEventListener('click', () => {
       document.documentElement.dataset.theme = theme() === 'light' ? 'dark' : 'light'
       localStorage.setItem('jamescq-theme', theme()!)
+      radio.lightSwitch(theme() === 'light')
       showTheme()
     })
 
