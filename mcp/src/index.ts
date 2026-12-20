@@ -39,8 +39,11 @@ app.post('/mcp', requireBearerToken, async (c) => {
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined })
   await server.connect(transport)
 
+  // Read the body from a copy: toReqRes takes the original request's stream,
+  // and reading that same stream a second time crashes the server.
+  const body = await c.req.raw.clone().json()
   const { req, res } = toReqRes(c.req.raw)
-  await transport.handleRequest(req, res, await c.req.json())
+  await transport.handleRequest(req, res, body)
   res.on('close', () => {
     transport.close()
     server.close()
