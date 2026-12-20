@@ -1,13 +1,6 @@
-/* The blog post editor: a bar of controls, then a writing column that is as
-   wide as a published post and set the same way (styles/BlogPostPage.module.css),
-   so a draft looks like the page it will become. */
-
-.editor {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
-}
+/* The blog post editor: a bar of controls, then the post, set the same way as
+   a published one (styles/BlogPostPage.module.css), so a draft looks like the
+   page it will become. It sits in the site's column, under the header. */
 
 /* ─── Top bar: back, public, save ───────────────────────────────────────────── */
 .toolbar {
@@ -19,7 +12,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.75rem 1.5rem;
+  margin-bottom: 2.5rem;
+  padding: 0.75rem 0;
   font-size: 0.875rem;
   background: var(--paper);
   border-bottom: 1.5px solid var(--rule);
@@ -76,17 +70,7 @@
   font-weight: 700;
 }
 
-/* ─── Writing column ────────────────────────────────────────────────────────── */
-.body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  width: 100%;
-  max-width: 44rem;
-  margin: 0 auto;
-  padding: 3rem 1.5rem 4rem;
-}
-
+/* ─── The post ──────────────────────────────────────────────────────────────── */
 /* The same size as a published post's title. */
 .titleInput {
   width: 100%;
@@ -200,14 +184,7 @@
 }
 
 /* ─── The post being written (TipTap renders the .tiptap element) ───────────── */
-.contentEditor {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
 .contentEditor :global(.tiptap) {
-  flex: 1;
   min-height: 60vh;
   outline: none;
   font-size: 1.0625rem;
@@ -348,14 +325,6 @@
 }
 
 @media (max-width: 640px) {
-  .toolbar {
-    padding: 0.75rem 1.25rem;
-  }
-
-  .body {
-    padding: 2rem 1.25rem 3rem;
-  }
-
   .contentEditor :global(.tiptap) {
     font-size: 1rem;
   }

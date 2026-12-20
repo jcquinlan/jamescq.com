@@ -1,14 +1,17 @@
 ---
-// Public pages other than home: the SEO head from BaseLayout, plus the site
-// header and footer. Takes the same props as BaseLayout.
+// Every page other than home: the SEO head from BaseLayout, plus the site
+// header and footer. Takes the same props as BaseLayout, and signedIn for the
+// header (see components/Header.astro).
 import BaseLayout from './BaseLayout.astro'
 import Header from '../components/Header.astro'
 import styles from '../styles/PageLayout.module.css'
+
+const { signedIn, ...head } = Astro.props
 ---
-<BaseLayout {...Astro.props}>
+<BaseLayout {...head}>
   <div class={styles.page}>
     <main class={styles.main}>
-      <Header />
+      <Header signedIn={signedIn} />
       <slot />
     </main>
     <footer class={styles.footer}>

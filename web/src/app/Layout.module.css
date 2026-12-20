@@ -1,7 +1,0 @@
-/* What the signed-in pages share on top of the public frame
-   (styles/PageLayout.module.css). */
-
-.signOut {
-  height: 2.5rem;
-  padding: 0 0.9rem;
-}

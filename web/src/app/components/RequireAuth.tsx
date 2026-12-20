@@ -1,14 +1,17 @@
-import { Navigate } from 'react-router-dom'
+import { useEffect } from 'react'
 import { useSession } from '../lib/auth-client'
 
 export default function RequireAuth({ children }: { children: React.ReactNode }) {
   const { data: session, isPending } = useSession()
+  const signedOut = !isPending && !session
 
-  if (isPending) return null
+  // A full page load, not a change of route: the header is drawn by Astro, and
+  // /login has the public one.
+  useEffect(() => {
+    if (signedOut) window.location.replace('/login')
+  }, [signedOut])
 
-  if (!session) {
-    return <Navigate to="/login" replace />
-  }
+  if (isPending || signedOut) return null
 
   return <>{children}</>
 }
