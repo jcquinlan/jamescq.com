@@ -29,10 +29,13 @@ services:
         condition: service_healthy
     entrypoint: >
       sh -c '
+        set -e
         export PGPASSWORD=$$POSTGRES_PASSWORD
         for f in /migrations/*.sql; do
           echo "Running migration: $$f"
-          psql -h db -U $$POSTGRES_USER -d $$POSTGRES_DB -f "$$f"
+          # ON_ERROR_STOP: without it psql exits 0 after a failed statement,
+          # and a broken migration looks like a successful one.
+          psql -v ON_ERROR_STOP=1 -h db -U $$POSTGRES_USER -d $$POSTGRES_DB -f "$$f"
         done
         echo "Migrations complete!"
       '

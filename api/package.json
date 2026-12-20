@@ -5,12 +5,12 @@
     "deploy": "bun build --target=bun --outfile=./dest/server.js ./src/index.ts && bun run ./dest/server.js"
   },
   "dependencies": {
-    "better-auth": "^1.4.18",
-    "hono": "^4.11.4",
-    "kysely": "^0.28.11",
+    "better-auth": "^1.7.31",
+    "hono": "^4.13.27",
+    "kysely": "^0.28.21",
     "kysely-postgres-js": "^3.0.0",
-    "postgres": "^3.4.4",
-    "zod": "^4.3.6"
+    "postgres": "^3.4.11",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/bun": "latest"

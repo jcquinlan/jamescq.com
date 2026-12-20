@@ -17,6 +17,10 @@ export const auth = betterAuth({
   basePath: '/api/auth',
   emailAndPassword: {
     enabled: true,
+    // This site has one account, made with scripts/seed-admin.ts. Without this,
+    // anyone could POST /api/auth/sign-up/email and get a signed-in session,
+    // and every signed-in user can publish posts and see the dashboard.
+    disableSignUp: process.env.ALLOW_SIGNUP !== 'true',
   },
   session: {
     expiresIn: 60 * 60 * 24 * 7, // 7 days

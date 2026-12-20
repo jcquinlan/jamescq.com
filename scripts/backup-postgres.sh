@@ -1,4 +1,6 @@
-#!/bin/sh
+#!/bin/bash
+# bash, not sh: sh in the postgres image is dash, which has no `pipefail` and
+# exits on the line below before taking any backup.
 set -euo pipefail
 
 # =============================================================================
