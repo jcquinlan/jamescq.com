@@ -401,19 +401,7 @@ app.delete('/api/posts/:id', requireAuth, async (c) => {
 const port = process.env.PORT || 3001
 console.log(`API running on port ${port}`)
 
-// Posts used to be served under /api/journal. A web or MCP container from
-// before the rename can still be running for a moment during a deploy, so the
-// old paths answer as the new ones. Remove once that deploy is done.
-function withOldPaths(req: Request, ...rest: unknown[]) {
-  const url = new URL(req.url)
-  if (url.pathname === '/api/journal' || url.pathname.startsWith('/api/journal/')) {
-    url.pathname = url.pathname.replace('/api/journal', '/api/posts')
-    req = new Request(url, req)
-  }
-  return (app.fetch as (req: Request, ...rest: unknown[]) => Response | Promise<Response>)(req, ...rest)
-}
-
 export default {
   port,
-  fetch: withOldPaths,
+  fetch: app.fetch,
 }
