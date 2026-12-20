@@ -8,7 +8,7 @@ My personal website: blog, the editor I write it in, and a small server dashboar
 jamescq.com/
 ├── web/              # Astro site + React app for signed-in pages
 ├── api/              # Hono API server
-├── scripts/db/init/        # Idempotent PostgreSQL migrations (01-06)
+├── scripts/db/init/        # Idempotent PostgreSQL migrations
 ├── .github/workflows/      # CI/CD pipeline
 ├── docker-compose.yml      # Development compose (HMR)
 └── docker-compose.prod.yml # Production compose (GHCR images)
@@ -166,6 +166,9 @@ Migrations live in `scripts/db/init/` and run automatically on every `docker com
 | `04-soft-deletes.sql` | Adds deleted_at columns for soft deletes |
 | `05-auth.sql` | Better Auth tables (user, session, account, verification) |
 | `06-ownership.sql` | Adds user_id FK to blog posts and projects |
+| `07-blog.sql` | Slug, excerpt and published_at for posts |
+| `08-umami.sql` | Role and database for Umami analytics |
+| `09-drop-journal.sql` | Removes the old `journal` schema left by the move in 02 |
 
 ## Security
 

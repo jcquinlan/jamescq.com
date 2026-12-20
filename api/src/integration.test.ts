@@ -47,8 +47,8 @@ describe('Migration ordering', () => {
   const migrationsDir = resolve(__dirname, '../../scripts/db/init')
   const files = readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort()
 
-  test('migrations are sequentially numbered 01-07', () => {
-    expect(files.length).toBe(7)
+  test('migrations are sequentially numbered 01-09', () => {
+    expect(files.length).toBe(9)
     expect(files[0]).toMatch(/^01-/)
     expect(files[1]).toMatch(/^02-/)
     expect(files[2]).toMatch(/^03-/)
@@ -67,6 +67,6 @@ describe('No TypeScript errors', () => {
   test('index.ts is valid (can be read and contains expected structure)', () => {
     // Verify the file has the expected app export
     expect(indexSrc).toContain('export default')
-    expect(indexSrc).toContain('fetch: withOldPaths')
+    expect(indexSrc).toContain('fetch: app.fetch')
   })
 })
