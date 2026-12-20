@@ -32,7 +32,7 @@ jamescq.com/
 - **Database**: PostgreSQL 16
 - **Authentication**: Better Auth v1 (email/password, session-based)
 - **Validation**: Zod v4 (all POST/PUT endpoints)
-- **Rich Text**: Tiptap v3 (journal editor)
+- **Rich Text**: Tiptap v3 (blog post editor)
 - **Containerization**: Docker + Docker Compose
 - **CI/CD**: GitHub Actions → GHCR → SSH deploy
 
@@ -146,11 +146,11 @@ CI/CD is handled by GitHub Actions — pushes to `master` build images, push to 
 | `GET` | `/api/health` | Public | Health check |
 | `GET` | `/api/containers` | Protected | Docker container status |
 | `GET` | `/api/system` | Protected | System metrics (uptime, memory, load, disk) |
-| `GET` | `/api/journal` | Visibility | List entries (anon: public only) |
-| `GET` | `/api/journal/:id` | Visibility | Single entry |
-| `POST` | `/api/journal` | Protected | Create entry |
-| `PUT` | `/api/journal/:id` | Protected | Update entry (ownership enforced) |
-| `DELETE` | `/api/journal/:id` | Protected | Delete entry (ownership enforced) |
+| `GET` | `/api/posts` | Visibility | List posts (anon: public only) |
+| `GET` | `/api/posts/:id` | Visibility | Single post |
+| `POST` | `/api/posts` | Protected | Create post |
+| `PUT` | `/api/posts/:id` | Protected | Update post (ownership enforced) |
+| `DELETE` | `/api/posts/:id` | Protected | Delete post (ownership enforced) |
 
 All POST/PUT endpoints validate request bodies with Zod schemas. Invalid input returns `400` with descriptive error messages.
 
@@ -161,16 +161,16 @@ Migrations live in `scripts/db/init/` and run automatically on every `docker com
 | File | Description |
 |------|-------------|
 | `01-init.sql` | App schema, drops legacy metrics tables |
-| `02-journal.sql` | Journal schema and entries table |
+| `02-posts.sql` | Blog schema and posts table (moves the old `journal.entries` table over, once) |
 | `03-projects.sql` | Projects schema, projects + steps tables (the feature was removed; the tables and their data are kept) |
 | `04-soft-deletes.sql` | Adds deleted_at columns for soft deletes |
 | `05-auth.sql` | Better Auth tables (user, session, account, verification) |
-| `06-ownership.sql` | Adds user_id FK to journal entries and projects |
+| `06-ownership.sql` | Adds user_id FK to blog posts and projects |
 
 ## Security
 
 - **CORS**: Locked to `jamescq.com` and `localhost` origins (configurable via `CORS_ORIGINS`)
 - **Authentication**: Better Auth with session cookies
-- **Ownership**: Journal entries are scoped to the creating user
+- **Ownership**: Blog posts are scoped to the creating user
 - **Input validation**: All write endpoints validated with Zod schemas
 - **Credentials**: Never committed — loaded from `.env` file

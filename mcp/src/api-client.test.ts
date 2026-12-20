@@ -13,7 +13,7 @@ describe('api-client', () => {
 
     try {
       const { api } = await import('./api-client')
-      await expect(api.get('/api/journal/999')).rejects.toThrow('404')
+      await expect(api.get('/api/posts/999')).rejects.toThrow('404')
     } finally {
       globalThis.fetch = originalFetch
     }

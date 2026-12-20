@@ -49,5 +49,5 @@ CREATE TABLE IF NOT EXISTS auth.verification (
     "updatedAt" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Add is_public flag to journal entries (default false so existing entries stay private)
-ALTER TABLE journal.entries ADD COLUMN IF NOT EXISTS is_public BOOLEAN NOT NULL DEFAULT false;
+-- Add is_public flag to blog posts (default false so existing posts stay private)
+ALTER TABLE blog.posts ADD COLUMN IF NOT EXISTS is_public BOOLEAN NOT NULL DEFAULT false;

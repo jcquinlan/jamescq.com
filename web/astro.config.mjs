@@ -7,6 +7,11 @@ export default defineConfig({
   output: 'server',
   adapter: node({ mode: 'standalone' }),
   integrations: [react()],
+  // The signed-in post pages used to be at /journal.
+  redirects: {
+    '/journal': '/posts',
+    '/journal/[...path]': '/posts/[...path]',
+  },
   session: false, // Astro sessions are unused; auth is Better Auth in the API
   server: { host: true, port: 3000 },
   vite: {

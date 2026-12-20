@@ -47,13 +47,13 @@ async function get(path: string) {
 }
 
 export async function getPosts(page: number, limit = 10): Promise<PostPage> {
-  const data = await get(`/api/journal/public?page=${page}&limit=${limit}`)
-  if (!data) throw new Error('API has no /api/journal/public')
+  const data = await get(`/api/posts/public?page=${page}&limit=${limit}`)
+  if (!data) throw new Error('API has no /api/posts/public')
   return data
 }
 
 export async function getPost(slug: string): Promise<Post | null> {
-  const data = await get(`/api/journal/slug/${encodeURIComponent(slug)}`)
+  const data = await get(`/api/posts/slug/${encodeURIComponent(slug)}`)
   return data ? data.post : null
 }
 

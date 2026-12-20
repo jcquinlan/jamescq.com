@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync, existsSync, readdirSync } from 'fs'
 import { resolve } from 'path'
-import { CreateJournalSchema, UpdateJournalSchema } from './schemas'
+import { CreatePostSchema, UpdatePostSchema } from './schemas'
 import { stripMarkdown, generateExcerpt, calculateReadingTime } from './blog-helpers'
 
 const root = resolve(__dirname, '../..')
@@ -22,8 +22,8 @@ describe('migration completeness', () => {
 })
 
 describe('schema completeness', () => {
-  test('CreateJournalSchema accepts slug and excerpt', () => {
-    const result = CreateJournalSchema.safeParse({
+  test('CreatePostSchema accepts slug and excerpt', () => {
+    const result = CreatePostSchema.safeParse({
       title: 'Test',
       content: 'Content',
       slug: 'test-post',
@@ -32,8 +32,8 @@ describe('schema completeness', () => {
     expect(result.success).toBe(true)
   })
 
-  test('UpdateJournalSchema accepts slug and excerpt', () => {
-    const result = UpdateJournalSchema.safeParse({
+  test('UpdatePostSchema accepts slug and excerpt', () => {
+    const result = UpdatePostSchema.safeParse({
       title: 'Test',
       content: 'Content',
       slug: 'test-post',
@@ -83,17 +83,17 @@ describe('blog helper edge cases', () => {
 describe('route ordering in index.ts', () => {
   const indexSource = readFileSync(resolve(apiRoot, 'index.ts'), 'utf-8')
 
-  test('/api/journal/public appears before /api/journal/:id', () => {
-    const publicIdx = indexSource.indexOf("'/api/journal/public'")
-    const idIdx = indexSource.indexOf("'/api/journal/:id'")
+  test('/api/posts/public appears before /api/posts/:id', () => {
+    const publicIdx = indexSource.indexOf("'/api/posts/public'")
+    const idIdx = indexSource.indexOf("'/api/posts/:id'")
     expect(publicIdx).toBeGreaterThan(-1)
     expect(idIdx).toBeGreaterThan(-1)
     expect(publicIdx).toBeLessThan(idIdx)
   })
 
-  test('/api/journal/slug/:slug appears before /api/journal/:id', () => {
-    const slugIdx = indexSource.indexOf("'/api/journal/slug/:slug'")
-    const idIdx = indexSource.indexOf("'/api/journal/:id'")
+  test('/api/posts/slug/:slug appears before /api/posts/:id', () => {
+    const slugIdx = indexSource.indexOf("'/api/posts/slug/:slug'")
+    const idIdx = indexSource.indexOf("'/api/posts/:id'")
     expect(slugIdx).toBeGreaterThan(-1)
     expect(slugIdx).toBeLessThan(idIdx)
   })
@@ -102,9 +102,9 @@ describe('route ordering in index.ts', () => {
 describe('no breaking changes', () => {
   const indexSource = readFileSync(resolve(apiRoot, 'index.ts'), 'utf-8')
 
-  test('existing journal routes are present', () => {
-    expect(indexSource).toContain("'/api/journal'")
-    expect(indexSource).toContain("'/api/journal/:id'")
+  test('post routes are present', () => {
+    expect(indexSource).toContain("'/api/posts'")
+    expect(indexSource).toContain("'/api/posts/:id'")
   })
 
   test('existing system routes are present', () => {

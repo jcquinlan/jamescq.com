@@ -10,8 +10,8 @@ describe('06-ownership.sql migration', () => {
     expect(sql.length).toBeGreaterThan(0)
   })
 
-  test('adds user_id to journal.entries', () => {
-    expect(sql).toContain('journal.entries')
+  test('adds user_id to blog.posts', () => {
+    expect(sql).toContain('blog.posts')
     expect(sql).toMatch(/ADD COLUMN IF NOT EXISTS user_id TEXT/i)
   })
 
@@ -35,7 +35,7 @@ describe('06-ownership.sql migration', () => {
   })
 
   test('creates indexes on user_id', () => {
-    expect(sql).toContain('CREATE INDEX IF NOT EXISTS idx_journal_entries_user_id ON journal.entries(user_id)')
+    expect(sql).toContain('CREATE INDEX IF NOT EXISTS idx_posts_user_id ON blog.posts(user_id)')
     expect(sql).toContain('CREATE INDEX IF NOT EXISTS idx_projects_user_id ON projects.projects(user_id)')
   })
 

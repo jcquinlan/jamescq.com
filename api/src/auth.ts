@@ -17,6 +17,9 @@ export const auth = betterAuth({
   basePath: '/api/auth',
   emailAndPassword: {
     enabled: true,
+    // The site has one account, its owner's. Without this, anyone could
+    // register through /api/auth/sign-up/email and then publish posts.
+    disableSignUp: true,
   },
   session: {
     expiresIn: 60 * 60 * 24 * 7, // 7 days
