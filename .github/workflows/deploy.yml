@@ -162,6 +162,10 @@ jobs:
           key: ${{ secrets.DEPLOY_KEY }}
           command_timeout: 5m
           script: |
+            # Any failing line stops the deploy. Without this a failed pull or
+            # migration was followed by `up -d` anyway.
+            set -euo pipefail
+
             cd ~/jamescq.com
 
             # Pull latest compose file, migration SQL, and other config
@@ -198,7 +202,9 @@ jobs:
               exit 1
             fi
 
-            if ! zcat "$BACKUP_FILE" | head -5 | grep -q "PostgreSQL database dump"; then
+            # Not `zcat | head | grep`: head stops reading early, zcat is then
+            # killed, and pipefail would call a good backup invalid.
+            if ! grep -q "PostgreSQL database dump" <(zcat "$BACKUP_FILE" 2>/dev/null | head -5); then
               echo "FATAL: Pre-migration backup is not a valid pg_dump — aborting deploy." >&2
               exit 1
             fi

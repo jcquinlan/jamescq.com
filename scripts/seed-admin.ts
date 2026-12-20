@@ -10,7 +10,10 @@
  * Or set ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD env vars to skip prompts.
  */
 
-import { auth } from '../api/src/auth'
+// Sign-up is switched off in the API. Switch it on for this script only; this
+// must happen before auth.ts is loaded, hence the import below the line.
+process.env.ALLOW_SIGNUP = 'true'
+const { auth } = await import('../api/src/auth')
 
 const name = process.env.ADMIN_NAME || (await prompt('Admin name: '))
 const email = process.env.ADMIN_EMAIL || (await prompt('Admin email: '))

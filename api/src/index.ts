@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
+import { csrf } from 'hono/csrf'
 import { createMiddleware } from 'hono/factory'
 import postgres from 'postgres'
 import { auth } from './auth'
@@ -45,6 +46,11 @@ app.use('/*', cors({
   credentials: true,
 }))
 
+// A page on another origin can still POST without a preflight if it sends the
+// body as text/plain or a form, and the browser attaches the session cookie
+// when that origin is a subdomain of jamescq.com. Refuse those.
+app.use('/*', csrf({ origin: ALLOWED_ORIGINS }))
+
 // ─── Better Auth handler ────────────────────────────────────────────────────
 app.on(['POST', 'GET'], '/api/auth/*', (c) => {
   return auth.handler(c.req.raw)
@@ -56,7 +62,7 @@ app.use('*', async (c, next) => {
   const internalKey = c.req.header('X-Internal-Key')
   if (internalKey && process.env.INTERNAL_API_KEY) {
     if (internalKey === process.env.INTERNAL_API_KEY) {
-      const adminUser = await sql`SELECT id, name, email FROM auth."user" LIMIT 1`
+      const adminUser = await sql`SELECT id, name, email FROM auth."user" ORDER BY "createdAt" LIMIT 1`
       if (adminUser.length > 0) {
         c.set('user', adminUser[0] as any)
         c.set('session', { id: 'internal-service' } as any)
@@ -173,8 +179,8 @@ app.route('/api/subscribe', subscribeRoute)
 // ─── Blog posts CRUD — reads are visibility-aware, writes require auth ─────────
 
 app.get('/api/posts', async (c) => {
-  const page = parseInt(c.req.query('page') || '1')
-  const limit = parseInt(c.req.query('limit') || '20')
+  const page = Math.max(1, parseInt(c.req.query('page') || '1') || 1)
+  const limit = Math.min(50, Math.max(1, parseInt(c.req.query('limit') || '20') || 20))
   const offset = (page - 1) * limit
   const user = c.get('user')
 
@@ -204,8 +210,8 @@ app.get('/api/posts', async (c) => {
 // ─── Public blog endpoints (must be before /api/posts/:id) ────────────────
 
 app.get('/api/posts/public', async (c) => {
-  const page = Math.max(1, parseInt(c.req.query('page') || '1'))
-  const limit = Math.min(50, Math.max(1, parseInt(c.req.query('limit') || '10')))
+  const page = Math.max(1, parseInt(c.req.query('page') || '1') || 1)
+  const limit = Math.min(50, Math.max(1, parseInt(c.req.query('limit') || '10') || 10))
   const offset = (page - 1) * limit
 
   const [posts, countResult] = await Promise.all([
@@ -259,6 +265,7 @@ app.get('/api/posts/slug/:slug', async (c) => {
 
 app.get('/api/posts/:id', async (c) => {
   const id = parseInt(c.req.param('id'))
+  if (Number.isNaN(id)) return c.json({ error: 'Entry not found' }, 404)
   const user = c.get('user')
 
   const entries = await sql`
@@ -313,6 +320,7 @@ app.post('/api/posts', requireAuth, async (c) => {
 
 app.put('/api/posts/:id', requireAuth, async (c) => {
   const id = parseInt(c.req.param('id'))
+  if (Number.isNaN(id)) return c.json({ error: 'Entry not found' }, 404)
   const userId = c.get('user')!.id
 
   let body: unknown
@@ -328,7 +336,7 @@ app.put('/api/posts/:id', requireAuth, async (c) => {
 
   // First fetch the current entry to determine published_at logic
   const current = await sql`
-    SELECT is_public, published_at, slug FROM blog.posts
+    SELECT is_public, published_at, slug, excerpt FROM blog.posts
     WHERE id = ${id} AND (user_id = ${userId} OR user_id IS NULL)
   `
   if (current.length === 0) {
@@ -374,6 +382,7 @@ app.put('/api/posts/:id', requireAuth, async (c) => {
 
 app.delete('/api/posts/:id', requireAuth, async (c) => {
   const id = parseInt(c.req.param('id'))
+  if (Number.isNaN(id)) return c.json({ error: 'Entry not found' }, 404)
   const userId = c.get('user')!.id
 
   const result = await sql`

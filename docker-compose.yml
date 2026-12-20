@@ -27,15 +27,17 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    # psql only fails on a file that sets ON_ERROR_STOP (02-posts.sql does), or
-    # when it cannot connect. Then the migrations stop, and the API, which waits
-    # for them, is not replaced.
+    # A failed statement stops the migrations, and the API, which waits for
+    # them, is not replaced.
     entrypoint: >
       sh -c '
+        set -e
         export PGPASSWORD=$$POSTGRES_PASSWORD
         for f in /migrations/*.sql; do
           echo "Running migration: $$f"
-          psql -h db -U $$POSTGRES_USER -d $$POSTGRES_DB -f "$$f" || exit 1
+          # ON_ERROR_STOP: without it psql exits 0 after a failed statement,
+          # and a broken migration looks like a successful one.
+          psql -v ON_ERROR_STOP=1 -h db -U $$POSTGRES_USER -d $$POSTGRES_DB -f "$$f"
         done
         echo "Migrations complete!"
       '
