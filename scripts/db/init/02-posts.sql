@@ -30,7 +30,7 @@ DO $$ BEGIN
 
     -- The API that is still running while this migration is deployed reads
     -- and writes journal.entries. This view keeps it working until the new
-    -- API has started. A later migration removes it.
+    -- API has started. 09-drop-journal.sql removes it.
     CREATE VIEW journal.entries AS SELECT * FROM blog.posts;
   END IF;
 END $$;
