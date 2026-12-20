@@ -6,9 +6,9 @@ import Link from '@tiptap/extension-link'
 import TaskList from '@tiptap/extension-task-list'
 import TaskItem from '@tiptap/extension-task-item'
 import { Markdown } from 'tiptap-markdown'
-import styles from './JournalEditor.module.css'
+import styles from './PostEditor.module.css'
 
-export interface JournalEntry {
+export interface Post {
   id: number
   title: string
   content: string
@@ -20,8 +20,8 @@ export interface JournalEntry {
   updated_at: string
 }
 
-export interface JournalEditorProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSubmit' | 'onChange'> {
-  entry?: JournalEntry | null
+export interface PostEditorProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSubmit' | 'onChange'> {
+  entry?: Post | null
   onSave: (data: { title: string; content: string; is_public: boolean; slug?: string; excerpt?: string }) => void
   onChange?: (data: { title: string; content: string; slug?: string; excerpt?: string }) => void
   onDelete?: () => void
@@ -104,7 +104,7 @@ function clientSlugify(text: string): string {
     .replace(/^-|-$/g, '')
 }
 
-export const JournalEditor = forwardRef<HTMLDivElement, JournalEditorProps>(
+export const PostEditor = forwardRef<HTMLDivElement, PostEditorProps>(
   ({ entry, onSave, onChange, onDelete, onCancel, saving = false, autoSaveStatus = 'idle', className, ...props }, ref) => {
     const [title, setTitle] = useState('')
     const [isPublic, setIsPublic] = useState(false)
@@ -324,4 +324,4 @@ export const JournalEditor = forwardRef<HTMLDivElement, JournalEditorProps>(
   }
 )
 
-JournalEditor.displayName = 'JournalEditor'
+PostEditor.displayName = 'PostEditor'

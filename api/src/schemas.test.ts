@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 import {
-  CreateJournalSchema,
-  UpdateJournalSchema,
+  CreatePostSchema,
+  UpdatePostSchema,
   parseBody,
 } from './schemas'
 
-// ─── CreateJournalSchema ─────────────────────────────────────────────────────
+// ─── CreatePostSchema ─────────────────────────────────────────────────────
 
-describe('CreateJournalSchema', () => {
+describe('CreatePostSchema', () => {
   test('accepts valid input', () => {
-    const result = CreateJournalSchema.safeParse({
+    const result = CreatePostSchema.safeParse({
       title: 'Hello',
       content: 'World',
     })
@@ -17,7 +17,7 @@ describe('CreateJournalSchema', () => {
   })
 
   test('accepts input with is_public', () => {
-    const result = CreateJournalSchema.safeParse({
+    const result = CreatePostSchema.safeParse({
       title: 'Hello',
       content: 'World',
       is_public: true,
@@ -27,7 +27,7 @@ describe('CreateJournalSchema', () => {
   })
 
   test('defaults is_public to false', () => {
-    const result = CreateJournalSchema.safeParse({
+    const result = CreatePostSchema.safeParse({
       title: 'Hello',
       content: 'World',
     })
@@ -36,22 +36,22 @@ describe('CreateJournalSchema', () => {
   })
 
   test('rejects missing title', () => {
-    const result = CreateJournalSchema.safeParse({ content: 'World' })
+    const result = CreatePostSchema.safeParse({ content: 'World' })
     expect(result.success).toBe(false)
   })
 
   test('rejects missing content', () => {
-    const result = CreateJournalSchema.safeParse({ title: 'Hello' })
+    const result = CreatePostSchema.safeParse({ title: 'Hello' })
     expect(result.success).toBe(false)
   })
 
   test('rejects empty title', () => {
-    const result = CreateJournalSchema.safeParse({ title: '', content: 'World' })
+    const result = CreatePostSchema.safeParse({ title: '', content: 'World' })
     expect(result.success).toBe(false)
   })
 
   test('rejects title over 255 chars', () => {
-    const result = CreateJournalSchema.safeParse({
+    const result = CreatePostSchema.safeParse({
       title: 'a'.repeat(256),
       content: 'World',
     })
@@ -59,7 +59,7 @@ describe('CreateJournalSchema', () => {
   })
 
   test('rejects wrong type for is_public', () => {
-    const result = CreateJournalSchema.safeParse({
+    const result = CreatePostSchema.safeParse({
       title: 'Hello',
       content: 'World',
       is_public: 'yes',
@@ -68,11 +68,11 @@ describe('CreateJournalSchema', () => {
   })
 })
 
-// ─── UpdateJournalSchema ─────────────────────────────────────────────────────
+// ─── UpdatePostSchema ─────────────────────────────────────────────────────
 
-describe('UpdateJournalSchema', () => {
+describe('UpdatePostSchema', () => {
   test('accepts valid input', () => {
-    const result = UpdateJournalSchema.safeParse({
+    const result = UpdatePostSchema.safeParse({
       title: 'Updated',
       content: 'New content',
     })
@@ -80,7 +80,7 @@ describe('UpdateJournalSchema', () => {
   })
 
   test('accepts with is_public', () => {
-    const result = UpdateJournalSchema.safeParse({
+    const result = UpdatePostSchema.safeParse({
       title: 'Updated',
       content: 'New content',
       is_public: true,
@@ -89,12 +89,12 @@ describe('UpdateJournalSchema', () => {
   })
 
   test('rejects missing title', () => {
-    const result = UpdateJournalSchema.safeParse({ content: 'New content' })
+    const result = UpdatePostSchema.safeParse({ content: 'New content' })
     expect(result.success).toBe(false)
   })
 
   test('rejects missing content', () => {
-    const result = UpdateJournalSchema.safeParse({ title: 'Updated' })
+    const result = UpdatePostSchema.safeParse({ title: 'Updated' })
     expect(result.success).toBe(false)
   })
 })
@@ -103,7 +103,7 @@ describe('UpdateJournalSchema', () => {
 
 describe('parseBody', () => {
   test('returns success with parsed data on valid input', () => {
-    const result = parseBody(CreateJournalSchema, {
+    const result = parseBody(CreatePostSchema, {
       title: 'Test',
       content: 'Body',
     })
@@ -115,7 +115,7 @@ describe('parseBody', () => {
   })
 
   test('returns error string on invalid input', () => {
-    const result = parseBody(CreateJournalSchema, { title: '' })
+    const result = parseBody(CreatePostSchema, { title: '' })
     expect(result.success).toBe(false)
     if (!result.success) {
       expect(typeof result.error).toBe('string')

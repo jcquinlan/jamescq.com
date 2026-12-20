@@ -126,18 +126,18 @@ describe('public blog API routes', () => {
   const indexPath = resolve(__dirname, 'index.ts')
   const indexSource = readFileSync(indexPath, 'utf-8')
 
-  test('/api/journal/public endpoint is defined', () => {
-    expect(indexSource).toContain("'/api/journal/public'")
+  test('/api/posts/public endpoint is defined', () => {
+    expect(indexSource).toContain("'/api/posts/public'")
   })
 
-  test('/api/journal/slug/:slug endpoint is defined', () => {
-    expect(indexSource).toContain("'/api/journal/slug/:slug'")
+  test('/api/posts/slug/:slug endpoint is defined', () => {
+    expect(indexSource).toContain("'/api/posts/slug/:slug'")
   })
 
   test('public and slug routes appear before :id route', () => {
-    const publicIdx = indexSource.indexOf("'/api/journal/public'")
-    const slugIdx = indexSource.indexOf("'/api/journal/slug/:slug'")
-    const idIdx = indexSource.indexOf("'/api/journal/:id'")
+    const publicIdx = indexSource.indexOf("'/api/posts/public'")
+    const slugIdx = indexSource.indexOf("'/api/posts/slug/:slug'")
+    const idIdx = indexSource.indexOf("'/api/posts/:id'")
 
     expect(publicIdx).toBeGreaterThan(-1)
     expect(slugIdx).toBeGreaterThan(-1)
@@ -153,8 +153,8 @@ describe('public blog API routes', () => {
   test('slug endpoint returns 404 for non-published entries', () => {
     // The route handler checks is_public = true AND published_at IS NOT NULL
     const slugSection = indexSource.slice(
-      indexSource.indexOf("'/api/journal/slug/:slug'"),
-      indexSource.indexOf("'/api/journal/:id'")
+      indexSource.indexOf("'/api/posts/slug/:slug'"),
+      indexSource.indexOf("'/api/posts/:id'")
     )
     expect(slugSection).toContain('404')
   })
@@ -162,8 +162,8 @@ describe('public blog API routes', () => {
   test('both blog responses include updated_at', () => {
     // The site uses it for "last modified" in the sitemap and structured data.
     const blogSection = indexSource.slice(
-      indexSource.indexOf("'/api/journal/public'"),
-      indexSource.indexOf("'/api/journal/:id'")
+      indexSource.indexOf("'/api/posts/public'"),
+      indexSource.indexOf("'/api/posts/:id'")
     )
     expect(blogSection.match(/updated_at: p\.updated_at/g)).toHaveLength(2)
   })

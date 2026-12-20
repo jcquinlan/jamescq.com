@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
 // Rows look the same as the public blog's list (components/PostCard.astro).
 import row from '../../../../styles/PostCard.module.css'
-import styles from './JournalList.module.css'
+import styles from './PostList.module.css'
 
-export interface JournalEntry {
+export interface Post {
   id: number
   title: string
   content: string
@@ -12,8 +12,8 @@ export interface JournalEntry {
   updated_at: string
 }
 
-export interface JournalListProps {
-  entries: JournalEntry[]
+export interface PostListProps {
+  entries: Post[]
 }
 
 const formatDate = (dateStr: string) =>
@@ -37,7 +37,7 @@ function preview(text: string, length: number) {
   return plain.length <= length ? plain : plain.substring(0, length) + '...'
 }
 
-export function JournalList({ entries }: JournalListProps) {
+export function PostList({ entries }: PostListProps) {
   if (entries.length === 0) return <p className={styles.empty}>No posts yet.</p>
 
   return (
@@ -50,7 +50,7 @@ export function JournalList({ entries }: JournalListProps) {
               {entry.is_public ? 'Public' : 'Draft'}
             </span>
           </div>
-          <h2 className={row.title}><Link to={`/journal/${entry.id}`}>{entry.title}</Link></h2>
+          <h2 className={row.title}><Link to={`/posts/${entry.id}`}>{entry.title}</Link></h2>
           <p className={row.excerpt}>{preview(entry.content, 140)}</p>
         </article>
       ))}

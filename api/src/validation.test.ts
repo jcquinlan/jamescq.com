@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { Hono } from 'hono'
 import {
-  CreateJournalSchema,
+  CreatePostSchema,
   parseBody,
 } from './schemas'
 
@@ -12,12 +12,12 @@ import {
 
 const app = new Hono()
 
-// Simulates POST /api/journal with Zod validation
-app.post('/api/journal', async (c) => {
+// Simulates POST /api/posts with Zod validation
+app.post('/api/posts', async (c) => {
   let body: unknown
   try { body = await c.req.json() } catch { return c.json({ error: 'Invalid JSON body' }, 400) }
 
-  const parsed = parseBody(CreateJournalSchema, body)
+  const parsed = parseBody(CreatePostSchema, body)
   if (!parsed.success) return c.json({ error: parsed.error }, 400)
 
   return c.json({ entry: parsed.data }, 201)
@@ -37,35 +37,35 @@ function rawReq(method: string, path: string, body: string) {
   })
 }
 
-// ─── POST /api/journal ───────────────────────────────────────────────────────
+// ─── POST /api/posts ───────────────────────────────────────────────────────
 
-describe('POST /api/journal validation', () => {
+describe('POST /api/posts validation', () => {
   test('valid payload returns 201', async () => {
-    const res = await req('POST', '/api/journal', { title: 'Hello', content: 'World' })
+    const res = await req('POST', '/api/posts', { title: 'Hello', content: 'World' })
     expect(res.status).toBe(201)
     const json = await res.json() as any
     expect(json.entry.title).toBe('Hello')
   })
 
   test('missing title returns 400', async () => {
-    const res = await req('POST', '/api/journal', { content: 'World' })
+    const res = await req('POST', '/api/posts', { content: 'World' })
     expect(res.status).toBe(400)
     const json = await res.json() as any
     expect(json.error).toBeDefined()
   })
 
   test('missing content returns 400', async () => {
-    const res = await req('POST', '/api/journal', { title: 'Hello' })
+    const res = await req('POST', '/api/posts', { title: 'Hello' })
     expect(res.status).toBe(400)
   })
 
   test('empty title returns 400', async () => {
-    const res = await req('POST', '/api/journal', { title: '', content: 'Body' })
+    const res = await req('POST', '/api/posts', { title: '', content: 'Body' })
     expect(res.status).toBe(400)
   })
 
   test('title over 255 chars returns 400', async () => {
-    const res = await req('POST', '/api/journal', {
+    const res = await req('POST', '/api/posts', {
       title: 'a'.repeat(256),
       content: 'Body',
     })
@@ -73,7 +73,7 @@ describe('POST /api/journal validation', () => {
   })
 
   test('wrong type for is_public returns 400', async () => {
-    const res = await req('POST', '/api/journal', {
+    const res = await req('POST', '/api/posts', {
       title: 'Hello',
       content: 'World',
       is_public: 'yes',
@@ -82,7 +82,7 @@ describe('POST /api/journal validation', () => {
   })
 
   test('malformed JSON returns 400 with Invalid JSON body', async () => {
-    const res = await rawReq('POST', '/api/journal', '{bad json}')
+    const res = await rawReq('POST', '/api/posts', '{bad json}')
     expect(res.status).toBe(400)
     const json = await res.json() as any
     expect(json.error).toBe('Invalid JSON body')
