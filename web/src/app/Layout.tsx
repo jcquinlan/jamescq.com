@@ -1,8 +1,10 @@
-import { Outlet } from 'react-router-dom'
-import { NavLink } from 'react-router-dom'
+import { Outlet, NavLink } from 'react-router-dom'
 import { ThemeToggle } from './ui'
 import { useTheme } from './hooks/useTheme'
 import { useSession, authClient } from './lib/auth-client'
+// The same frame as the public pages (layouts/PageLayout.astro), so the
+// signed-in pages look like the rest of the site.
+import frame from '../styles/PageLayout.module.css'
 import styles from './Layout.module.css'
 
 export default function Layout() {
@@ -16,42 +18,25 @@ export default function Layout() {
   }
 
   return (
-    <div className={styles.app}>
-      <main className={styles.main}>
-        <header className={styles.header}>
-          <a href="/" className={styles.title}>jamescq</a>
-          <nav className={styles.nav}>
+    <div className={frame.page}>
+      <main className={frame.main}>
+        <header className={frame.header}>
+          <a href="/" className={frame.wordmark} aria-label="jamescq, home">
+            {[...'jamescq'].map((letter, i) => <span key={i}>{letter}</span>)}
+          </a>
+          {/* NavLink marks the current page with aria-current, which the frame styles. */}
+          <nav className={frame.nav}>
             {session && (
               <>
-                <NavLink
-                  to="/journal"
-                  className={({ isActive }) => `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`}
-                >
-                  Journal
-                </NavLink>
-                <NavLink
-                  to="/dashboard"
-                  className={({ isActive }) => `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`}
-                >
-                  Dashboard
-                </NavLink>
-                <NavLink
-                  to="/projects"
-                  className={({ isActive }) => `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`}
-                >
-                  Projects
-                </NavLink>
+                <NavLink to="/journal">Blog posts</NavLink>
+                <NavLink to="/dashboard">Dashboard</NavLink>
               </>
             )}
           </nav>
-          <div className={styles.headerActions}>
+          <div className={frame.buttons}>
             <ThemeToggle theme={theme} onToggle={toggleTheme} />
             {session && (
-              <button
-                type="button"
-                className={styles.authButton}
-                onClick={handleSignOut}
-              >
+              <button type="button" className={`slip ${styles.signOut}`} onClick={handleSignOut}>
                 Sign out
               </button>
             )}
@@ -61,8 +46,8 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <footer className={styles.footer}>
-        jamescq.com
+      <footer className={frame.footer}>
+        <a href="/">jamescq.com</a>
       </footer>
     </div>
   )

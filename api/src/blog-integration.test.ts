@@ -107,12 +107,6 @@ describe('no breaking changes', () => {
     expect(indexSource).toContain("'/api/journal/:id'")
   })
 
-  test('existing project routes are present', () => {
-    expect(indexSource).toContain("'/api/projects'")
-    expect(indexSource).toContain("'/api/projects/:id'")
-    expect(indexSource).toContain("'/api/projects/:id/steps'")
-  })
-
   test('existing system routes are present', () => {
     expect(indexSource).toContain("'/api/containers'")
     expect(indexSource).toContain("'/api/system'")

@@ -3,5 +3,4 @@ Disallow: /api/
 Disallow: /login
 Disallow: /dashboard
 Disallow: /journal
-Disallow: /projects
 Sitemap: https://jamescq.com/sitemap.xml

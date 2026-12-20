@@ -1,223 +1,168 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   JournalEditor — Distraction-Free Rich Text Writing
-   Full-viewport surface with TipTap inline markdown rendering
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* The blog post editor: a bar of controls, then a writing column that is as
+   wide as a published post and set the same way (styles/BlogPostPage.module.css),
+   so a draft looks like the page it will become. */
 
 .editor {
   display: flex;
   flex-direction: column;
-  flex: 1;
   min-height: 100vh;
   min-height: 100dvh;
 }
 
-/* ─── Toolbar — Subtle top bar that stays out of the way ────────────────── */
+/* ─── Top bar: back, public, save ───────────────────────────────────────────── */
 .toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-3) var(--space-6);
-  border-bottom: 1px solid var(--border-base);
-  background: var(--bg-base);
-  opacity: 0.6;
-  transition: opacity var(--transition-slow);
   position: sticky;
   top: 0;
   z-index: 10;
-}
-
-.toolbar:hover,
-.toolbar:focus-within {
-  opacity: 1;
-}
-
-.backButton {
-  font-family: inherit;
-  font-size: var(--text-xs);
-  font-weight: 500;
-  color: var(--fg-subtle);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  letter-spacing: var(--tracking-wider);
-  transition:
-    color var(--transition-base),
-    background var(--transition-base);
-}
-
-.backButton:hover {
-  color: var(--fg-base);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-base);
-  border-radius: var(--radius-lg);
-  padding: var(--space-6);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.875rem;
+  background: var(--paper);
+  border-bottom: 1.5px solid var(--rule);
 }
 
 .toolbarActions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: 0.75rem 1rem;
+}
+
+.backButton,
+.deleteButton {
+  font: inherit;
+  color: var(--quiet);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.backButton:hover {
+  color: var(--ink);
+}
+
+.deleteButton:hover {
+  color: var(--magnet-red);
 }
 
 .publicToggle {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  font-family: inherit;
-  font-size: var(--text-xs);
-  font-weight: 500;
-  color: var(--fg-subtle);
+  gap: 0.4rem;
   cursor: pointer;
-  letter-spacing: var(--tracking-wider);
   user-select: none;
 }
 
-.publicToggle input[type="checkbox"] {
-  accent-color: var(--accent-green);
+.publicToggle input {
+  accent-color: var(--magnet-green);
   cursor: pointer;
 }
 
-/* ─── Auto-save status ─────────────────────────────────────────────────── */
 .autoSaveStatus {
-  font-size: var(--text-xs);
-  font-weight: 500;
-  color: var(--fg-faint);
-  letter-spacing: var(--tracking-wider);
+  color: var(--quiet);
 }
 
 .autoSaveError {
-  color: var(--accent-pink);
+  color: var(--magnet-red);
 }
 
-.deleteButton {
-  font-family: inherit;
-  font-size: var(--text-xs);
-  font-weight: 500;
-  color: var(--fg-faint);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  letter-spacing: var(--tracking-wider);
-  transition:
-    color var(--transition-base),
-    background var(--transition-base);
+.saveButton {
+  height: 2.5rem;
+  padding: 0 0.9rem;
+  font-weight: 700;
 }
 
-.deleteButton:hover {
-  color: var(--accent-pink);
-  background: var(--accent-pink-bg);
-}
-
-/* ─── Body — Writing surface ────────────────────────────────────────────── */
+/* ─── Writing column ────────────────────────────────────────────────────────── */
 .body {
   display: flex;
   flex-direction: column;
   flex: 1;
   width: 100%;
-  max-width: 720px;
+  max-width: 44rem;
   margin: 0 auto;
-  padding: var(--space-8) var(--space-6);
+  padding: 3rem 1.5rem 4rem;
 }
 
-/* ─── Title — Large, borderless heading ─────────────────────────────────── */
+/* The same size as a published post's title. */
 .titleInput {
-  font-family: inherit;
-  font-size: var(--text-2xl);
-  font-weight: 600;
-  line-height: var(--leading-tight);
-  color: var(--fg-base);
-  background: transparent;
-  border: none;
-  outline: none;
   width: 100%;
+  margin-bottom: 1.5rem;
   padding: 0;
-  margin-bottom: var(--space-6);
-  letter-spacing: var(--tracking-tight);
+  font: inherit;
+  font-size: clamp(1.75rem, 5vw, 2.375rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  outline: none;
 }
 
-.titleInput::placeholder {
-  color: var(--fg-faint);
+.titleInput::placeholder,
+.slugInput::placeholder,
+.excerptInput::placeholder {
+  color: var(--quiet);
+  opacity: 0.7;
 }
 
-/* ─── Blog Fields — Slug and excerpt (visible when public) ──────────────── */
+/* ─── Address and excerpt, shown once the post is public ────────────────────── */
 .blogFields {
-  margin-bottom: var(--space-5);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.9375rem;
 }
 
 .slugField {
   display: flex;
   align-items: center;
-  gap: 0;
 }
 
 .slugPrefix {
-  font-family: inherit;
-  font-size: var(--text-sm);
-  color: var(--fg-subtle);
-  padding: var(--space-2) 0 var(--space-2) var(--space-1);
+  flex: none;
+  color: var(--quiet);
   user-select: none;
-  flex-shrink: 0;
 }
 
-.slugInput {
-  font-family: inherit;
-  font-size: var(--text-sm);
-  color: var(--fg-muted);
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--border-base);
-  outline: none;
-  padding: var(--space-2) var(--space-2);
+/* Lines to write on, like the mailing list signup. */
+.slugInput,
+.excerptInput {
   flex: 1;
-  transition: border-color var(--transition-base);
-}
-
-.slugInput:focus {
-  border-bottom-color: var(--fg-subtle);
-}
-
-.slugInput::placeholder {
-  color: var(--fg-faint);
+  padding: 0.4rem 0.15rem;
+  font: inherit;
+  line-height: 1.6;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: 1.5px solid var(--rule);
+  border-radius: 0;
+  outline: none;
 }
 
 .excerptInput {
-  font-family: inherit;
-  font-size: var(--text-sm);
-  color: var(--fg-muted);
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--border-base);
-  outline: none;
-  padding: var(--space-2) var(--space-1);
   resize: vertical;
-  line-height: var(--leading-relaxed);
-  transition: border-color var(--transition-base);
 }
 
+.slugInput:focus,
 .excerptInput:focus {
-  border-bottom-color: var(--fg-subtle);
+  border-bottom-color: var(--ink);
 }
 
-.excerptInput::placeholder {
-  color: var(--fg-faint);
-}
-
-/* ─── Format Toolbar — Compact formatting controls ──────────────────────── */
+/* ─── Formatting buttons ────────────────────────────────────────────────────── */
 .formatBar {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding-bottom: var(--space-4);
-  margin-bottom: var(--space-4);
-  border-bottom: 1px solid var(--border-base);
   flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1.5px solid var(--rule);
 }
 
 .fmtGroup {
@@ -226,45 +171,35 @@
 }
 
 .fmtBtn {
-  font-family: inherit;
-  font-size: var(--text-xs);
-  font-weight: 500;
-  color: var(--fg-subtle);
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: var(--quiet);
   background: none;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border: 0;
+  border-radius: 2px;
   cursor: pointer;
-  padding: var(--space-1) var(--space-2);
-  line-height: var(--leading-normal);
-  transition:
-    color var(--transition-base),
-    background var(--transition-base),
-    border-color var(--transition-base);
 }
 
 .fmtBtn:hover {
-  color: var(--fg-base);
-  background: var(--bg-surface);
+  color: var(--ink);
+  background: var(--tint);
 }
 
 .fmtBtnActive {
-  color: var(--accent-blue);
-  background: var(--accent-blue-bg);
-  border-color: var(--accent-blue-bg);
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--tint);
 }
 
 .fmtDivider {
-  width: 1px;
+  flex: none;
+  width: 1.5px;
   height: 1rem;
-  background: var(--border-base);
-  flex-shrink: 0;
+  background: var(--rule);
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   TipTap Editor — Rich text content area
-   Targets the .tiptap element rendered by EditorContent
-   ═══════════════════════════════════════════════════════════════════════════ */
-
+/* ─── The post being written (TipTap renders the .tiptap element) ───────────── */
 .contentEditor {
   flex: 1;
   display: flex;
@@ -273,115 +208,122 @@
 
 .contentEditor :global(.tiptap) {
   flex: 1;
-  outline: none;
-  font-size: var(--text-base);
-  line-height: var(--leading-relaxed);
-  color: var(--fg-base);
   min-height: 60vh;
+  outline: none;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  overflow-wrap: break-word;
 }
 
-/* Placeholder */
 .contentEditor :global(.tiptap p.is-editor-empty:first-child::before) {
   content: attr(data-placeholder);
   float: left;
   height: 0;
   pointer-events: none;
-  color: var(--fg-faint);
+  color: var(--quiet);
+  opacity: 0.7;
 }
 
-/* ─── Headings ──────────────────────────────────────────────────────────── */
 .contentEditor :global(.tiptap h1),
 .contentEditor :global(.tiptap h2),
 .contentEditor :global(.tiptap h3),
 .contentEditor :global(.tiptap h4),
 .contentEditor :global(.tiptap h5),
 .contentEditor :global(.tiptap h6) {
-  font-family: inherit;
-  font-weight: 600;
-  line-height: var(--leading-tight);
-  color: var(--fg-base);
-  margin-top: var(--space-6);
-  margin-bottom: var(--space-3);
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 2.5rem 0 0.75rem;
 }
 
-.contentEditor :global(.tiptap h1) { font-size: var(--text-xl); }
-.contentEditor :global(.tiptap h2) { font-size: var(--text-lg); }
-.contentEditor :global(.tiptap h3) { font-size: var(--text-base); font-weight: 600; }
+.contentEditor :global(.tiptap > :first-child) {
+  margin-top: 0;
+}
+
+.contentEditor :global(.tiptap h1) { font-size: 1.5rem; }
+.contentEditor :global(.tiptap h2) { font-size: 1.3125rem; }
+.contentEditor :global(.tiptap h3) { font-size: 1.125rem; }
 .contentEditor :global(.tiptap h4),
 .contentEditor :global(.tiptap h5),
-.contentEditor :global(.tiptap h6) { font-size: var(--text-sm); }
+.contentEditor :global(.tiptap h6) { font-size: 1rem; }
 
-.contentEditor :global(.tiptap h2) {
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--border-base);
-}
-
-/* ─── Paragraphs ────────────────────────────────────────────────────────── */
 .contentEditor :global(.tiptap p) {
-  margin-bottom: var(--space-4);
+  margin-bottom: 1.25em;
 }
 
-/* ─── Blockquotes ───────────────────────────────────────────────────────── */
+.contentEditor :global(.tiptap a) {
+  color: var(--link);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 .contentEditor :global(.tiptap blockquote) {
-  margin: var(--space-4) 0;
-  padding: var(--space-3) var(--space-5);
-  border-left: 3px solid var(--accent-lavender-soft);
-  background: var(--accent-lavender-bg);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  color: var(--fg-muted);
+  margin: 0 0 2rem;
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 4px solid var(--magnet-red);
+  font-size: 1.125rem;
+  font-style: italic;
+  line-height: 1.6;
 }
 
-.contentEditor :global(.tiptap blockquote p:last-child) {
-  margin-bottom: 0;
-}
-
-/* ─── Horizontal Rule ───────────────────────────────────────────────────── */
-.contentEditor :global(.tiptap hr) {
-  border: none;
-  border-top: 1px solid var(--border-base);
-  margin: var(--space-6) 0;
-}
-
-/* ─── Lists ─────────────────────────────────────────────────────────────── */
-.contentEditor :global(.tiptap ul),
-.contentEditor :global(.tiptap ol) {
-  margin: var(--space-3) 0;
-  padding-left: var(--space-6);
-}
-
-.contentEditor :global(.tiptap li) {
-  margin-bottom: var(--space-2);
-}
-
+.contentEditor :global(.tiptap blockquote p:last-child),
 .contentEditor :global(.tiptap li p) {
   margin-bottom: 0;
 }
 
-.contentEditor :global(.tiptap li > ul),
-.contentEditor :global(.tiptap li > ol) {
-  margin-top: var(--space-2);
-  margin-bottom: 0;
+.contentEditor :global(.tiptap pre) {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: var(--tint);
+  border-radius: 2px;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
-/* ─── Task Lists ────────────────────────────────────────────────────────── */
+.contentEditor :global(.tiptap code) {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.contentEditor :global(.tiptap :not(pre) > code) {
+  padding: 0.15em 0.35em;
+  background: var(--tint);
+  border-radius: 2px;
+}
+
+.contentEditor :global(.tiptap ul),
+.contentEditor :global(.tiptap ol) {
+  margin: 0 0 1.25em;
+  padding-left: 1.75rem;
+}
+
+.contentEditor :global(.tiptap li) {
+  margin-bottom: 0.5rem;
+}
+
+.contentEditor :global(.tiptap li > ul),
+.contentEditor :global(.tiptap li > ol) {
+  margin: 0.5rem 0 0;
+}
+
 .contentEditor :global(.tiptap ul[data-type="taskList"]) {
   list-style: none;
-  padding-left: var(--space-1);
+  padding-left: 0.25rem;
 }
 
 .contentEditor :global(.tiptap ul[data-type="taskList"] li) {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-2);
+  gap: 0.5rem;
 }
 
 .contentEditor :global(.tiptap ul[data-type="taskList"] li label) {
-  flex-shrink: 0;
-  margin-top: 0.2em;
+  flex: none;
 }
 
-.contentEditor :global(.tiptap ul[data-type="taskList"] li label input[type="checkbox"]) {
-  accent-color: var(--accent-blue);
+.contentEditor :global(.tiptap ul[data-type="taskList"] li label input) {
+  accent-color: var(--magnet-green);
   cursor: pointer;
 }
 
@@ -389,83 +331,32 @@
   flex: 1;
 }
 
-/* ─── Inline Code ───────────────────────────────────────────────────────── */
-.contentEditor :global(.tiptap code) {
-  font-family: inherit;
-  font-size: 0.9em;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-base);
-  border-radius: var(--radius-sm);
-  padding: 0.15em 0.4em;
-  color: var(--accent-lavender);
+.contentEditor :global(.tiptap hr) {
+  border: 0;
+  border-top: 1.5px solid var(--rule);
+  margin: 2.5rem 0;
 }
 
-/* ─── Code Blocks ───────────────────────────────────────────────────────── */
-.contentEditor :global(.tiptap pre) {
-  margin: var(--space-4) 0;
-  padding: var(--space-4);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-base);
-  border-radius: var(--radius-lg);
-  overflow-x: auto;
-}
-
-.contentEditor :global(.tiptap pre code) {
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: var(--text-sm);
-  color: var(--fg-base);
-}
-
-/* ─── Links ─────────────────────────────────────────────────────────────── */
-.contentEditor :global(.tiptap a) {
-  color: var(--accent-blue);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  transition:
-    border-color var(--transition-base),
-    color var(--transition-base);
-  cursor: pointer;
-}
-
-.contentEditor :global(.tiptap a:hover) {
-  border-bottom-color: var(--accent-blue);
-}
-
-/* ─── Inline formatting ─────────────────────────────────────────────────── */
-.contentEditor :global(.tiptap strong) {
-  font-weight: 600;
-}
-
-.contentEditor :global(.tiptap em) {
-  font-style: italic;
-}
-
-.contentEditor :global(.tiptap s) {
-  color: var(--fg-subtle);
-  text-decoration: line-through;
-}
-
-/* ─── Images ────────────────────────────────────────────────────────────── */
 .contentEditor :global(.tiptap img) {
   max-width: 100%;
   height: auto;
-  border-radius: var(--radius-lg);
-  margin: var(--space-4) 0;
+  margin: 1rem 0;
 }
 
-/* ─── Responsive ────────────────────────────────────────────────────────── */
+.contentEditor :global(.tiptap s) {
+  color: var(--quiet);
+}
+
 @media (max-width: 640px) {
-  .body {
-    padding: var(--space-6) var(--space-4);
-  }
-
-  .titleInput {
-    font-size: var(--text-xl);
-  }
-
   .toolbar {
-    padding: var(--space-3) var(--space-4);
+    padding: 0.75rem 1.25rem;
+  }
+
+  .body {
+    padding: 2rem 1.25rem 3rem;
+  }
+
+  .contentEditor :global(.tiptap) {
+    font-size: 1rem;
   }
 }

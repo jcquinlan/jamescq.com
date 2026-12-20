@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { JournalEditor } from '../ui'
 import { useJournal, type JournalEntry } from '../hooks/useJournal'
-import styles from './JournalEditPage.module.css'
 
 const AUTOSAVE_DELAY = 2000
 
@@ -132,16 +131,14 @@ export default function JournalEditPage() {
   if (!isNew && !entry) return null
 
   return (
-    <div className={styles.writingView}>
-      <JournalEditor
-        entry={entry}
-        onSave={handleSave}
-        onChange={handleChange}
-        onDelete={entry ? handleDelete : undefined}
-        onCancel={handleCancel}
-        saving={saving}
-        autoSaveStatus={autoSaveStatus}
-      />
-    </div>
+    <JournalEditor
+      entry={entry}
+      onSave={handleSave}
+      onChange={handleChange}
+      onDelete={entry ? handleDelete : undefined}
+      onCancel={handleCancel}
+      saving={saving}
+      autoSaveStatus={autoSaveStatus}
+    />
   )
 }

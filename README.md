@@ -1,6 +1,6 @@
 # jamescq.com
 
-My personal website: blog, journal, project planner, and a small server dashboard.
+My personal website: blog, the editor I write it in, and a small server dashboard.
 
 ## Project Structure
 
@@ -33,7 +33,6 @@ jamescq.com/
 - **Authentication**: Better Auth v1 (email/password, session-based)
 - **Validation**: Zod v4 (all POST/PUT endpoints)
 - **Rich Text**: Tiptap v3 (journal editor)
-- **LLM**: Anthropic SDK (Claude API for project step generation)
 - **Containerization**: Docker + Docker Compose
 - **CI/CD**: GitHub Actions → GHCR → SSH deploy
 
@@ -121,8 +120,6 @@ bun run deploy   # Production build + run
 | `POSTGRES_DB` | Yes | Database name |
 | `BETTER_AUTH_SECRET` | Yes | Session signing secret |
 | `BETTER_AUTH_URL` | Yes | Base URL for auth callbacks |
-| `ANTHROPIC_API_KEY` | No | Enables AI step generation |
-| `ANTHROPIC_MODEL` | No | Override LLM model (default: claude-sonnet-4-5-20250929) |
 | `CORS_ORIGINS` | No | Additional allowed origins (comma-separated) |
 
 ## Production Deployment
@@ -154,16 +151,6 @@ CI/CD is handled by GitHub Actions — pushes to `master` build images, push to 
 | `POST` | `/api/journal` | Protected | Create entry |
 | `PUT` | `/api/journal/:id` | Protected | Update entry (ownership enforced) |
 | `DELETE` | `/api/journal/:id` | Protected | Delete entry (ownership enforced) |
-| `GET` | `/api/projects` | Protected | List projects |
-| `GET` | `/api/projects/:id` | Protected | Project with steps |
-| `POST` | `/api/projects` | Protected | Create project |
-| `PUT` | `/api/projects/:id` | Protected | Update project (ownership enforced) |
-| `DELETE` | `/api/projects/:id` | Protected | Soft-delete project (ownership enforced) |
-| `POST` | `/api/projects/:id/steps` | Protected | Add steps |
-| `PUT` | `/api/projects/:id/steps/:stepId` | Protected | Update step |
-| `DELETE` | `/api/projects/:id/steps/:stepId` | Protected | Soft-delete step + children |
-| `PUT` | `/api/projects/:id/steps` | Protected | Batch reorder steps |
-| `POST` | `/api/projects/generate-steps` | Protected | AI-powered step generation |
 
 All POST/PUT endpoints validate request bodies with Zod schemas. Invalid input returns `400` with descriptive error messages.
 
@@ -175,7 +162,7 @@ Migrations live in `scripts/db/init/` and run automatically on every `docker com
 |------|-------------|
 | `01-init.sql` | App schema, drops legacy metrics tables |
 | `02-journal.sql` | Journal schema and entries table |
-| `03-projects.sql` | Projects schema, projects + steps tables |
+| `03-projects.sql` | Projects schema, projects + steps tables (the feature was removed; the tables and their data are kept) |
 | `04-soft-deletes.sql` | Adds deleted_at columns for soft deletes |
 | `05-auth.sql` | Better Auth tables (user, session, account, verification) |
 | `06-ownership.sql` | Adds user_id FK to journal entries and projects |
@@ -184,6 +171,6 @@ Migrations live in `scripts/db/init/` and run automatically on every `docker com
 
 - **CORS**: Locked to `jamescq.com` and `localhost` origins (configurable via `CORS_ORIGINS`)
 - **Authentication**: Better Auth with session cookies
-- **Ownership**: Journal entries and projects are scoped to the creating user
+- **Ownership**: Journal entries are scoped to the creating user
 - **Input validation**: All write endpoints validated with Zod schemas
 - **Credentials**: Never committed — loaded from `.env` file

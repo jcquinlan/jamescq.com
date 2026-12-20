@@ -1,19 +1,25 @@
-/* ─── Section Title ─────────────────────────────────────────────────────────── */
-.sectionTitle {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--fg-subtle);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-widest);
-  margin-bottom: var(--space-5);
+.top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
 }
 
-.sectionTitle::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--border-base);
+.heading {
+  font-size: clamp(1.75rem, 5vw, 2.375rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.new {
+  height: 2.5rem;
+  padding: 0 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.error {
+  color: var(--magnet-red);
 }

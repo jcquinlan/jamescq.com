@@ -3,12 +3,11 @@ import '../styles/global.css'
 import '../styles/site.css'
 import { ClientRouter } from 'astro:transitions'
 import { SITE } from '../lib/site'
-import interUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
 import quattroUrl from '@fontsource/ia-writer-quattro/files/ia-writer-quattro-latin-400-normal.woff2?url'
 
 interface Props {
-  // True for the signed-in app, which keeps its own look (styles/global.css).
-  // Every other page gets the public look (styles/site.css).
+  // True for the signed-in app, which is one React app and changes page by
+  // itself, so it is left out of ClientRouter (below).
   app?: boolean
   // Page title. Leave out on the home page, which is titled with the site name.
   title?: string
@@ -69,7 +68,7 @@ const jsonLdHtml = jsonLd && JSON.stringify(jsonLd).replaceAll('<', '\\u003c')
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0a0a0b" />
     <!-- Fetching the page's font now means text is not redrawn later. -->
-    <link rel="preload" as="font" type="font/woff2" href={app ? interUrl : quattroUrl} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={quattroUrl} crossorigin />
 
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
@@ -115,7 +114,7 @@ const jsonLdHtml = jsonLd && JSON.stringify(jsonLd).replaceAll('<', '\\u003c')
       data-domains="jamescq.com"
     ></script>
   </head>
-  <body class:list={{ site: !app }}>
+  <body class="site">
     <slot />
     <script>
       import { trackOutboundLinks } from '../scripts/analytics'

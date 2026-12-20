@@ -24,9 +24,8 @@ describe('Validation + ownership combined', () => {
   test('all POST/PUT handlers use try/catch for JSON parsing', () => {
     const jsonCatches = indexSrc.match(/try \{ body = await c\.req\.json\(\) \} catch/g)
     expect(jsonCatches).not.toBeNull()
-    // 8 POST/PUT endpoints: journal create/update, project create/update,
-    // steps add, step update, steps reorder, generate-steps
-    expect(jsonCatches!.length).toBe(8)
+    // 2 POST/PUT endpoints: journal create and update
+    expect(jsonCatches!.length).toBe(2)
   })
 })
 
@@ -36,12 +35,6 @@ describe('Schema completeness', () => {
     const expectedSchemas = [
       'CreateJournalSchema',
       'UpdateJournalSchema',
-      'CreateProjectSchema',
-      'UpdateProjectSchema',
-      'AddStepsSchema',
-      'UpdateStepSchema',
-      'ReorderStepsSchema',
-      'GenerateStepsSchema',
     ]
 
     for (const schema of expectedSchemas) {
