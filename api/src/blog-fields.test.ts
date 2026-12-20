@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { CreateJournalSchema, UpdateJournalSchema, slugify } from './schemas'
+import { CreatePostSchema, UpdatePostSchema, slugify } from './schemas'
 
 describe('slugify()', () => {
   test('converts title to lowercase hyphenated slug', () => {
@@ -36,9 +36,9 @@ describe('slugify()', () => {
   })
 })
 
-describe('CreateJournalSchema with blog fields', () => {
+describe('CreatePostSchema with blog fields', () => {
   test('accepts valid slug', () => {
-    const result = CreateJournalSchema.safeParse({
+    const result = CreatePostSchema.safeParse({
       title: 'Test',
       content: 'Content',
       slug: 'my-blog-post',
@@ -47,7 +47,7 @@ describe('CreateJournalSchema with blog fields', () => {
   })
 
   test('accepts valid excerpt', () => {
-    const result = CreateJournalSchema.safeParse({
+    const result = CreatePostSchema.safeParse({
       title: 'Test',
       content: 'Content',
       excerpt: 'A short description of the post',
@@ -56,7 +56,7 @@ describe('CreateJournalSchema with blog fields', () => {
   })
 
   test('accepts both slug and excerpt together', () => {
-    const result = CreateJournalSchema.safeParse({
+    const result = CreatePostSchema.safeParse({
       title: 'Test',
       content: 'Content',
       is_public: true,
@@ -67,7 +67,7 @@ describe('CreateJournalSchema with blog fields', () => {
   })
 
   test('works without slug and excerpt (backward compat)', () => {
-    const result = CreateJournalSchema.safeParse({
+    const result = CreatePostSchema.safeParse({
       title: 'Test',
       content: 'Content',
     })
@@ -75,7 +75,7 @@ describe('CreateJournalSchema with blog fields', () => {
   })
 
   test('rejects slug with uppercase letters', () => {
-    const result = CreateJournalSchema.safeParse({
+    const result = CreatePostSchema.safeParse({
       title: 'Test',
       content: 'Content',
       slug: 'My-Post',
@@ -84,7 +84,7 @@ describe('CreateJournalSchema with blog fields', () => {
   })
 
   test('rejects slug with spaces', () => {
-    const result = CreateJournalSchema.safeParse({
+    const result = CreatePostSchema.safeParse({
       title: 'Test',
       content: 'Content',
       slug: 'my post',
@@ -93,7 +93,7 @@ describe('CreateJournalSchema with blog fields', () => {
   })
 
   test('rejects slug with special characters', () => {
-    const result = CreateJournalSchema.safeParse({
+    const result = CreatePostSchema.safeParse({
       title: 'Test',
       content: 'Content',
       slug: 'my_post!',
@@ -102,7 +102,7 @@ describe('CreateJournalSchema with blog fields', () => {
   })
 
   test('rejects slug longer than 255 characters', () => {
-    const result = CreateJournalSchema.safeParse({
+    const result = CreatePostSchema.safeParse({
       title: 'Test',
       content: 'Content',
       slug: 'a'.repeat(256),
@@ -111,9 +111,9 @@ describe('CreateJournalSchema with blog fields', () => {
   })
 })
 
-describe('UpdateJournalSchema with blog fields', () => {
+describe('UpdatePostSchema with blog fields', () => {
   test('accepts valid slug', () => {
-    const result = UpdateJournalSchema.safeParse({
+    const result = UpdatePostSchema.safeParse({
       title: 'Test',
       content: 'Content',
       slug: 'updated-slug',
@@ -122,7 +122,7 @@ describe('UpdateJournalSchema with blog fields', () => {
   })
 
   test('accepts null slug (to clear it)', () => {
-    const result = UpdateJournalSchema.safeParse({
+    const result = UpdatePostSchema.safeParse({
       title: 'Test',
       content: 'Content',
       slug: null,
@@ -131,7 +131,7 @@ describe('UpdateJournalSchema with blog fields', () => {
   })
 
   test('accepts null excerpt (to clear it)', () => {
-    const result = UpdateJournalSchema.safeParse({
+    const result = UpdatePostSchema.safeParse({
       title: 'Test',
       content: 'Content',
       excerpt: null,
@@ -140,7 +140,7 @@ describe('UpdateJournalSchema with blog fields', () => {
   })
 
   test('works without slug and excerpt (backward compat)', () => {
-    const result = UpdateJournalSchema.safeParse({
+    const result = UpdatePostSchema.safeParse({
       title: 'Test',
       content: 'Content',
     })
@@ -148,7 +148,7 @@ describe('UpdateJournalSchema with blog fields', () => {
   })
 
   test('rejects invalid slug format', () => {
-    const result = UpdateJournalSchema.safeParse({
+    const result = UpdatePostSchema.safeParse({
       title: 'Test',
       content: 'Content',
       slug: 'BAD SLUG!',

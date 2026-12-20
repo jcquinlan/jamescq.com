@@ -1,15 +1,15 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { JournalEditor } from '../ui'
-import { useJournal, type JournalEntry } from '../hooks/useJournal'
+import { PostEditor } from '../ui'
+import { usePosts, type Post } from '../hooks/usePosts'
 
 const AUTOSAVE_DELAY = 2000
 
-export default function JournalEditPage() {
+export default function PostEditPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const journal = useJournal()
-  const [entry, setEntry] = useState<JournalEntry | null>(null)
+  const posts = usePosts()
+  const [entry, setEntry] = useState<Post | null>(null)
   const [saving, setSaving] = useState(false)
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const entryIdRef = useRef<number | null>(id ? Number(id) : null)
@@ -21,10 +21,10 @@ export default function JournalEditPage() {
 
   const loadEntry = useCallback(async () => {
     if (id) {
-      const result = await journal.getEntry(Number(id))
+      const result = await posts.getEntry(Number(id))
       setEntry(result)
     }
-  }, [id, journal.getEntry])
+  }, [id, posts.getEntry])
 
   useEffect(() => {
     loadEntry()
@@ -36,7 +36,7 @@ export default function JournalEditPage() {
     const data = pendingDataRef.current
     if (data && data.title.trim() && data.content.trim()) {
       const entryId = entryIdRef.current
-      const url = entryId ? `/api/journal/${entryId}` : '/api/journal'
+      const url = entryId ? `/api/posts/${entryId}` : '/api/posts'
       const method = entryId ? 'PUT' : 'POST'
       fetch(url, {
         method,
@@ -57,13 +57,13 @@ export default function JournalEditPage() {
 
     let success = false
     if (entryIdRef.current) {
-      const result = await journal.updateEntry(entryIdRef.current, data)
+      const result = await posts.updateEntry(entryIdRef.current, data)
       success = !!result
     } else {
-      const result = await journal.createEntry(data)
+      const result = await posts.createEntry(data)
       if (result) {
         entryIdRef.current = result.id
-        window.history.replaceState(null, '', `/journal/${result.id}`)
+        window.history.replaceState(null, '', `/posts/${result.id}`)
         success = true
       }
       isCreatingRef.current = false
@@ -78,7 +78,7 @@ export default function JournalEditPage() {
     } else {
       setAutoSaveStatus('error')
     }
-  }, [journal.updateEntry, journal.createEntry])
+  }, [posts.updateEntry, posts.createEntry])
 
   const handleChange = useCallback((data: { title: string; content: string }) => {
     pendingDataRef.current = data
@@ -103,12 +103,12 @@ export default function JournalEditPage() {
 
     setSaving(true)
     if (entryIdRef.current) {
-      await journal.updateEntry(entryIdRef.current, data)
+      await posts.updateEntry(entryIdRef.current, data)
     } else {
-      await journal.createEntry(data)
+      await posts.createEntry(data)
     }
     setSaving(false)
-    navigate('/journal')
+    navigate('/posts')
   }
 
   const handleDelete = async () => {
@@ -117,21 +117,21 @@ export default function JournalEditPage() {
 
     const deleteId = entryIdRef.current || entry?.id
     if (deleteId) {
-      await journal.deleteEntry(deleteId)
+      await posts.deleteEntry(deleteId)
     }
-    navigate('/journal')
+    navigate('/posts')
   }
 
   const handleCancel = () => {
     flushSave()
-    navigate('/journal')
+    navigate('/posts')
   }
 
   // For editing, wait until entry is loaded
   if (!isNew && !entry) return null
 
   return (
-    <JournalEditor
+    <PostEditor
       entry={entry}
       onSave={handleSave}
       onChange={handleChange}

@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react'
 
-export interface JournalEntry {
+export interface Post {
   id: number
   title: string
   content: string
@@ -12,15 +12,15 @@ export interface JournalEntry {
   updated_at: string
 }
 
-interface JournalState {
-  entries: JournalEntry[]
+interface PostsState {
+  entries: Post[]
   total: number
   loading: boolean
   error: string | null
 }
 
-export function useJournal() {
-  const [state, setState] = useState<JournalState>({
+export function usePosts() {
+  const [state, setState] = useState<PostsState>({
     entries: [],
     total: 0,
     loading: false,
@@ -30,7 +30,7 @@ export function useJournal() {
   const fetchEntries = useCallback(async (page = 1, limit = 20) => {
     setState(prev => ({ ...prev, loading: true, error: null }))
     try {
-      const res = await fetch(`/api/journal?page=${page}&limit=${limit}`)
+      const res = await fetch(`/api/posts?page=${page}&limit=${limit}`)
       if (!res.ok) throw new Error('Failed to fetch entries')
       const data = await res.json()
       setState({
@@ -48,9 +48,9 @@ export function useJournal() {
     }
   }, [])
 
-  const getEntry = useCallback(async (id: number): Promise<JournalEntry | null> => {
+  const getEntry = useCallback(async (id: number): Promise<Post | null> => {
     try {
-      const res = await fetch(`/api/journal/${id}`)
+      const res = await fetch(`/api/posts/${id}`)
       if (!res.ok) return null
       const data = await res.json()
       return data.entry
@@ -59,9 +59,9 @@ export function useJournal() {
     }
   }, [])
 
-  const createEntry = useCallback(async (data: { title: string; content: string; is_public?: boolean; slug?: string; excerpt?: string }): Promise<JournalEntry | null> => {
+  const createEntry = useCallback(async (data: { title: string; content: string; is_public?: boolean; slug?: string; excerpt?: string }): Promise<Post | null> => {
     try {
-      const res = await fetch('/api/journal', {
+      const res = await fetch('/api/posts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
@@ -74,9 +74,9 @@ export function useJournal() {
     }
   }, [])
 
-  const updateEntry = useCallback(async (id: number, data: { title: string; content: string; is_public?: boolean; slug?: string; excerpt?: string }): Promise<JournalEntry | null> => {
+  const updateEntry = useCallback(async (id: number, data: { title: string; content: string; is_public?: boolean; slug?: string; excerpt?: string }): Promise<Post | null> => {
     try {
-      const res = await fetch(`/api/journal/${id}`, {
+      const res = await fetch(`/api/posts/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
@@ -91,7 +91,7 @@ export function useJournal() {
 
   const deleteEntry = useCallback(async (id: number): Promise<boolean> => {
     try {
-      const res = await fetch(`/api/journal/${id}`, {
+      const res = await fetch(`/api/posts/${id}`, {
         method: 'DELETE'
       })
       return res.ok

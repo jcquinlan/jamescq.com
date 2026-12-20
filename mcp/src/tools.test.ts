@@ -20,11 +20,11 @@ describe('MCP tools registration', () => {
 
     expect(names).toEqual([
       'container_list',
-      'journal_create',
-      'journal_delete',
-      'journal_get',
-      'journal_list',
-      'journal_update',
+      'post_create',
+      'post_delete',
+      'post_get',
+      'post_list',
+      'post_update',
       'system_status',
     ])
   })
@@ -35,7 +35,7 @@ describe('MCP tools registration', () => {
 
     const tools = (server as any)._registeredTools as Record<string, any>
     const writeTools = [
-      'journal_create', 'journal_update', 'journal_delete',
+      'post_create', 'post_update', 'post_delete',
     ]
 
     for (const name of writeTools) {
@@ -48,7 +48,7 @@ describe('MCP tools registration', () => {
     registerAllTools(server)
 
     const tools = (server as any)._registeredTools as Record<string, any>
-    const readTools = ['system_status', 'container_list', 'journal_list', 'journal_get']
+    const readTools = ['system_status', 'container_list', 'post_list', 'post_get']
 
     for (const name of readTools) {
       expect(tools[name].description).not.toMatch(/^\[WRITE\]/)

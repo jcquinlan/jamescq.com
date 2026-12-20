@@ -1,10 +1,10 @@
 import { z } from 'zod'
 
-// ─── Journal Schemas ─────────────────────────────────────────────────────────
+// ─── Blog Post Schemas ─────────────────────────────────────────────────────────
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-export const CreateJournalSchema = z.object({
+export const CreatePostSchema = z.object({
   title: z.string().min(1).max(255),
   content: z.string().min(1),
   is_public: z.boolean().optional().default(false),
@@ -12,7 +12,7 @@ export const CreateJournalSchema = z.object({
   excerpt: z.string().optional(),
 })
 
-export const UpdateJournalSchema = z.object({
+export const UpdatePostSchema = z.object({
   title: z.string().min(1).max(255),
   content: z.string().min(1),
   is_public: z.boolean().optional(),

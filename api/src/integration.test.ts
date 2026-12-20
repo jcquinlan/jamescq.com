@@ -13,18 +13,18 @@ describe('Validation + ownership combined', () => {
   })
 
   test('invalid input returns 400 before ownership 403/404', () => {
-    // In POST /api/journal, validation happens before any DB call
-    const postJournalIdx = indexSrc.indexOf("app.post('/api/journal'")
-    const insertIdx = indexSrc.indexOf("INSERT INTO journal.entries", postJournalIdx)
-    const parseIdx = indexSrc.indexOf("parseBody(CreateJournalSchema", postJournalIdx)
-    expect(parseIdx).toBeGreaterThan(postJournalIdx)
+    // In POST /api/posts, validation happens before any DB call
+    const createIdx = indexSrc.indexOf("app.post('/api/posts'")
+    const insertIdx = indexSrc.indexOf("INSERT INTO blog.posts", createIdx)
+    const parseIdx = indexSrc.indexOf("parseBody(CreatePostSchema", createIdx)
+    expect(parseIdx).toBeGreaterThan(createIdx)
     expect(parseIdx).toBeLessThan(insertIdx) // validation before DB
   })
 
   test('all POST/PUT handlers use try/catch for JSON parsing', () => {
     const jsonCatches = indexSrc.match(/try \{ body = await c\.req\.json\(\) \} catch/g)
     expect(jsonCatches).not.toBeNull()
-    // 2 POST/PUT endpoints: journal create and update
+    // 2 POST/PUT endpoints: post create and update
     expect(jsonCatches!.length).toBe(2)
   })
 })
@@ -33,8 +33,8 @@ describe('Schema completeness', () => {
   test('every POST/PUT route has a corresponding schema import', () => {
     // List all schemas that should be used
     const expectedSchemas = [
-      'CreateJournalSchema',
-      'UpdateJournalSchema',
+      'CreatePostSchema',
+      'UpdatePostSchema',
     ]
 
     for (const schema of expectedSchemas) {
@@ -67,6 +67,6 @@ describe('No TypeScript errors', () => {
   test('index.ts is valid (can be read and contains expected structure)', () => {
     // Verify the file has the expected app export
     expect(indexSrc).toContain('export default')
-    expect(indexSrc).toContain('fetch: app.fetch')
+    expect(indexSrc).toContain('fetch: withOldPaths')
   })
 })

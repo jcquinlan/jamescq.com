@@ -10,31 +10,31 @@ describe('07-blog.sql migration', () => {
     expect(sql.length).toBeGreaterThan(0)
   })
 
-  test('adds slug VARCHAR(255) column to journal.entries', () => {
+  test('adds slug VARCHAR(255) column to blog.posts', () => {
     expect(sql).toMatch(/ADD COLUMN IF NOT EXISTS slug VARCHAR\(255\)/i)
   })
 
-  test('adds excerpt TEXT column to journal.entries', () => {
+  test('adds excerpt TEXT column to blog.posts', () => {
     expect(sql).toMatch(/ADD COLUMN IF NOT EXISTS excerpt TEXT/i)
   })
 
-  test('adds published_at TIMESTAMPTZ column to journal.entries', () => {
+  test('adds published_at TIMESTAMPTZ column to blog.posts', () => {
     expect(sql).toMatch(/ADD COLUMN IF NOT EXISTS published_at TIMESTAMPTZ/i)
   })
 
   test('creates partial unique index on slug (WHERE slug IS NOT NULL)', () => {
-    expect(sql).toContain('CREATE UNIQUE INDEX IF NOT EXISTS idx_journal_entries_slug')
-    expect(sql).toMatch(/ON journal\.entries\(slug\)\s+WHERE slug IS NOT NULL/i)
+    expect(sql).toContain('CREATE UNIQUE INDEX IF NOT EXISTS idx_posts_slug')
+    expect(sql).toMatch(/ON blog\.posts\(slug\)\s+WHERE slug IS NOT NULL/i)
   })
 
   test('creates index on published_at DESC for public feed', () => {
-    expect(sql).toContain('CREATE INDEX IF NOT EXISTS idx_journal_entries_published')
+    expect(sql).toContain('CREATE INDEX IF NOT EXISTS idx_posts_published')
     expect(sql).toMatch(/published_at DESC/i)
     expect(sql).toMatch(/WHERE is_public = true AND published_at IS NOT NULL/i)
   })
 
   test('backfills published_at for existing public entries', () => {
-    expect(sql).toMatch(/UPDATE journal\.entries/i)
+    expect(sql).toMatch(/UPDATE blog\.posts/i)
     expect(sql).toMatch(/SET published_at = created_at/i)
     expect(sql).toMatch(/WHERE is_public = true AND published_at IS NULL/i)
   })

@@ -1,8 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { registerSystemTools } from './system'
-import { registerJournalTools } from './journal'
+import { registerPostTools } from './posts'
 
 export function registerAllTools(server: McpServer) {
   registerSystemTools(server)
-  registerJournalTools(server)
+  registerPostTools(server)
 }

@@ -5,8 +5,8 @@ import { createMiddleware } from 'hono/factory'
 import postgres from 'postgres'
 import { auth } from './auth'
 import {
-  CreateJournalSchema,
-  UpdateJournalSchema,
+  CreatePostSchema,
+  UpdatePostSchema,
   parseBody,
   slugify,
 } from './schemas'
@@ -176,9 +176,9 @@ app.get('/api/health', (c) => c.json({ status: 'ok' }))
 // ─── Public: mailing list signup ────────────────────────────────────────────
 app.route('/api/subscribe', subscribeRoute)
 
-// ─── Journal CRUD — reads are visibility-aware, writes require auth ─────────
+// ─── Blog posts CRUD — reads are visibility-aware, writes require auth ─────────
 
-app.get('/api/journal', async (c) => {
+app.get('/api/posts', async (c) => {
   const page = Math.max(1, parseInt(c.req.query('page') || '1') || 1)
   const limit = Math.min(50, Math.max(1, parseInt(c.req.query('limit') || '20') || 20))
   const offset = (page - 1) * limit
@@ -188,39 +188,39 @@ app.get('/api/journal', async (c) => {
   const [entries, countResult] = user
     ? await Promise.all([
         sql`SELECT id, title, content, is_public, user_id, slug, excerpt, published_at, created_at, updated_at
-            FROM journal.entries
+            FROM blog.posts
             WHERE user_id = ${user.id} OR user_id IS NULL
             ORDER BY created_at DESC
             LIMIT ${limit} OFFSET ${offset}`,
-        sql`SELECT COUNT(*)::int as total FROM journal.entries
+        sql`SELECT COUNT(*)::int as total FROM blog.posts
             WHERE user_id = ${user.id} OR user_id IS NULL`
       ])
     : await Promise.all([
         sql`SELECT id, title, content, is_public, slug, excerpt, published_at, created_at, updated_at
-            FROM journal.entries
+            FROM blog.posts
             WHERE is_public = true
             ORDER BY created_at DESC
             LIMIT ${limit} OFFSET ${offset}`,
-        sql`SELECT COUNT(*)::int as total FROM journal.entries WHERE is_public = true`
+        sql`SELECT COUNT(*)::int as total FROM blog.posts WHERE is_public = true`
       ])
 
   return c.json({ entries, total: countResult[0].total, page, limit })
 })
 
-// ─── Public blog endpoints (must be before /api/journal/:id) ────────────────
+// ─── Public blog endpoints (must be before /api/posts/:id) ────────────────
 
-app.get('/api/journal/public', async (c) => {
+app.get('/api/posts/public', async (c) => {
   const page = Math.max(1, parseInt(c.req.query('page') || '1') || 1)
   const limit = Math.min(50, Math.max(1, parseInt(c.req.query('limit') || '10') || 10))
   const offset = (page - 1) * limit
 
   const [posts, countResult] = await Promise.all([
     sql`SELECT slug, title, content, excerpt, published_at, updated_at
-        FROM journal.entries
+        FROM blog.posts
         WHERE is_public = true AND published_at IS NOT NULL
         ORDER BY published_at DESC
         LIMIT ${limit} OFFSET ${offset}`,
-    sql`SELECT COUNT(*)::int as total FROM journal.entries
+    sql`SELECT COUNT(*)::int as total FROM blog.posts
         WHERE is_public = true AND published_at IS NOT NULL`,
   ])
 
@@ -236,12 +236,12 @@ app.get('/api/journal/public', async (c) => {
   return c.json({ posts: postsWithMeta, total: countResult[0].total, page, limit })
 })
 
-app.get('/api/journal/slug/:slug', async (c) => {
+app.get('/api/posts/slug/:slug', async (c) => {
   const slug = c.req.param('slug')
 
   const entries = await sql`
     SELECT slug, title, content, excerpt, published_at, updated_at
-    FROM journal.entries
+    FROM blog.posts
     WHERE slug = ${slug} AND is_public = true AND published_at IS NOT NULL
   `
 
@@ -263,19 +263,19 @@ app.get('/api/journal/slug/:slug', async (c) => {
   })
 })
 
-app.get('/api/journal/:id', async (c) => {
+app.get('/api/posts/:id', async (c) => {
   const id = parseInt(c.req.param('id'))
   if (Number.isNaN(id)) return c.json({ error: 'Entry not found' }, 404)
   const user = c.get('user')
 
   const entries = await sql`
     SELECT id, title, content, is_public, user_id, slug, excerpt, published_at, created_at, updated_at
-    FROM journal.entries
+    FROM blog.posts
     WHERE id = ${id}
   `
 
   if (entries.length === 0) {
-    return c.json({ error: 'Entry not found' }, 404)
+    return c.json({ error: 'Post not found' }, 404)
   }
 
   const entry = entries[0]
@@ -283,23 +283,23 @@ app.get('/api/journal/:id', async (c) => {
   if (user) {
     // Authenticated: allow if entry belongs to user or has no owner (legacy)
     if (entry.user_id && entry.user_id !== user.id) {
-      return c.json({ error: 'Entry not found' }, 404)
+      return c.json({ error: 'Post not found' }, 404)
     }
   } else {
     // Anonymous: only public entries
     if (!entry.is_public) {
-      return c.json({ error: 'Entry not found' }, 404)
+      return c.json({ error: 'Post not found' }, 404)
     }
   }
 
   return c.json({ entry })
 })
 
-app.post('/api/journal', requireAuth, async (c) => {
+app.post('/api/posts', requireAuth, async (c) => {
   let body: unknown
   try { body = await c.req.json() } catch { return c.json({ error: 'Invalid JSON body' }, 400) }
 
-  const parsed = parseBody(CreateJournalSchema, body)
+  const parsed = parseBody(CreatePostSchema, body)
   if (!parsed.success) return c.json({ error: parsed.error }, 400)
   const { title, content, is_public, excerpt } = parsed.data
   const userId = c.get('user')!.id
@@ -310,7 +310,7 @@ app.post('/api/journal', requireAuth, async (c) => {
   const publishedAt = is_public ? new Date() : null
 
   const result = await sql`
-    INSERT INTO journal.entries (title, content, is_public, user_id, slug, excerpt, published_at)
+    INSERT INTO blog.posts (title, content, is_public, user_id, slug, excerpt, published_at)
     VALUES (${title}, ${content}, ${is_public}, ${userId}, ${entrySlug}, ${excerpt ?? null}, ${publishedAt})
     RETURNING id, title, content, is_public, user_id, slug, excerpt, published_at, created_at, updated_at
   `
@@ -318,7 +318,7 @@ app.post('/api/journal', requireAuth, async (c) => {
   return c.json({ entry: result[0] }, 201)
 })
 
-app.put('/api/journal/:id', requireAuth, async (c) => {
+app.put('/api/posts/:id', requireAuth, async (c) => {
   const id = parseInt(c.req.param('id'))
   if (Number.isNaN(id)) return c.json({ error: 'Entry not found' }, 404)
   const userId = c.get('user')!.id
@@ -326,7 +326,7 @@ app.put('/api/journal/:id', requireAuth, async (c) => {
   let body: unknown
   try { body = await c.req.json() } catch { return c.json({ error: 'Invalid JSON body' }, 400) }
 
-  const parsed = parseBody(UpdateJournalSchema, body)
+  const parsed = parseBody(UpdatePostSchema, body)
   if (!parsed.success) return c.json({ error: parsed.error }, 400)
   const { title, content, is_public, excerpt } = parsed.data
 
@@ -336,11 +336,11 @@ app.put('/api/journal/:id', requireAuth, async (c) => {
 
   // First fetch the current entry to determine published_at logic
   const current = await sql`
-    SELECT is_public, published_at, slug, excerpt FROM journal.entries
+    SELECT is_public, published_at, slug, excerpt FROM blog.posts
     WHERE id = ${id} AND (user_id = ${userId} OR user_id IS NULL)
   `
   if (current.length === 0) {
-    return c.json({ error: 'Entry not found' }, 404)
+    return c.json({ error: 'Post not found' }, 404)
   }
 
   // published_at logic:
@@ -362,7 +362,7 @@ app.put('/api/journal/:id', requireAuth, async (c) => {
   }
 
   const result = await sql`
-    UPDATE journal.entries
+    UPDATE blog.posts
     SET title = ${title},
         content = ${content},
         is_public = COALESCE(${is_public ?? null}, is_public),
@@ -374,25 +374,25 @@ app.put('/api/journal/:id', requireAuth, async (c) => {
   `
 
   if (result.length === 0) {
-    return c.json({ error: 'Entry not found' }, 404)
+    return c.json({ error: 'Post not found' }, 404)
   }
 
   return c.json({ entry: result[0] })
 })
 
-app.delete('/api/journal/:id', requireAuth, async (c) => {
+app.delete('/api/posts/:id', requireAuth, async (c) => {
   const id = parseInt(c.req.param('id'))
   if (Number.isNaN(id)) return c.json({ error: 'Entry not found' }, 404)
   const userId = c.get('user')!.id
 
   const result = await sql`
-    DELETE FROM journal.entries
+    DELETE FROM blog.posts
     WHERE id = ${id} AND (user_id = ${userId} OR user_id IS NULL)
     RETURNING id
   `
 
   if (result.length === 0) {
-    return c.json({ error: 'Entry not found' }, 404)
+    return c.json({ error: 'Post not found' }, 404)
   }
 
   return c.json({ success: true })
@@ -401,7 +401,19 @@ app.delete('/api/journal/:id', requireAuth, async (c) => {
 const port = process.env.PORT || 3001
 console.log(`API running on port ${port}`)
 
+// Posts used to be served under /api/journal. A web or MCP container from
+// before the rename can still be running for a moment during a deploy, so the
+// old paths answer as the new ones. Remove once that deploy is done.
+function withOldPaths(req: Request, ...rest: unknown[]) {
+  const url = new URL(req.url)
+  if (url.pathname === '/api/journal' || url.pathname.startsWith('/api/journal/')) {
+    url.pathname = url.pathname.replace('/api/journal', '/api/posts')
+    req = new Request(url, req)
+  }
+  return (app.fetch as (req: Request, ...rest: unknown[]) => Response | Promise<Response>)(req, ...rest)
+}
+
 export default {
   port,
-  fetch: app.fetch,
+  fetch: withOldPaths,
 }
