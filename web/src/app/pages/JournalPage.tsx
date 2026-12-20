@@ -1,35 +1,27 @@
 import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Card, JournalList } from '../ui'
-import { useJournal, type JournalEntry } from '../hooks/useJournal'
-import { useSession } from '../lib/auth-client'
+import { Link } from 'react-router-dom'
+import { JournalList } from '../ui'
+import { useJournal } from '../hooks/useJournal'
 import styles from './JournalPage.module.css'
 
+// Every blog post, published or still a draft. The API and database call a
+// post a journal entry.
 export default function JournalPage() {
   const journal = useJournal()
-  const navigate = useNavigate()
-  const { data: session } = useSession()
 
   useEffect(() => {
     journal.fetchEntries()
   }, [journal.fetchEntries])
 
-  const handleSelect = (entry: JournalEntry) => {
-    navigate(`/journal/${entry.id}`)
-  }
-
-  const handleNew = () => {
-    navigate('/journal/new')
-  }
-
   return (
-    <Card>
-      <h2 className={styles.sectionTitle}>Journal</h2>
-      <JournalList
-        entries={journal.entries}
-        onSelect={handleSelect}
-        onNew={session ? handleNew : undefined}
-      />
-    </Card>
+    <>
+      <div className={styles.top}>
+        <h1 className={styles.heading}>Blog posts</h1>
+        <Link to="/journal/new" className={`slip ${styles.new}`}>New post</Link>
+      </div>
+      {journal.error
+        ? <p className={styles.error} role="alert">Could not load the posts: {journal.error}</p>
+        : !journal.loading && <JournalList entries={journal.entries} />}
+    </>
   )
 }

@@ -1,6 +1,5 @@
-/* The look of the public pages (home, blog): typeface, colours, and the paper
-   slip that buttons are cut from. BaseLayout puts the class "site" on <body>
-   for every page except the signed-in app, which keeps global.css as it is. */
+/* The look of every page: typeface, colours, and the paper slip that buttons
+   are cut from. BaseLayout puts the class "site" on <body>. */
 
 /* iA Writer Quattro: a typewriter face with proportional spacing. Served from
    this site; BaseLayout preloads the regular weight. */
@@ -43,12 +42,13 @@
   --magnet-blue: #6aa5dc;
 }
 
-.site :focus-visible {
-  outline-color: var(--link);
+::selection {
+  background: #d4a68f;
+  color: var(--ink);
 }
 
 /* A slip of paper, like the word magnets on the fridge. Every button on the
-   public pages is one, and it is the same cream in light and dark. */
+   site is one, and it is the same cream in light and dark. */
 .slip {
   display: inline-flex;
   align-items: center;

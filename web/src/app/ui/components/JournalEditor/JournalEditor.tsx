@@ -6,7 +6,6 @@ import Link from '@tiptap/extension-link'
 import TaskList from '@tiptap/extension-task-list'
 import TaskItem from '@tiptap/extension-task-item'
 import { Markdown } from 'tiptap-markdown'
-import { Button } from '../Button/Button'
 import { ThemeToggle } from '../ThemeToggle/ThemeToggle'
 import { useTheme } from '../../../hooks/useTheme'
 import styles from './JournalEditor.module.css'
@@ -243,9 +242,9 @@ export const JournalEditor = forwardRef<HTMLDivElement, JournalEditorProps>(
             type="button"
             className={styles.backButton}
             onClick={onCancel}
-            aria-label="Back to journal"
+            aria-label="Back to blog posts"
           >
-            &larr; Journal
+            &larr; Blog posts
           </button>
 
           <div className={styles.toolbarActions}>
@@ -276,15 +275,14 @@ export const JournalEditor = forwardRef<HTMLDivElement, JournalEditorProps>(
                 Delete
               </button>
             )}
-            <Button
+            <button
               type="button"
-              variant="primary"
-              size="sm"
+              className={`slip ${styles.saveButton}`}
               disabled={!isValid || saving}
               onClick={handleSave}
             >
               {saving ? 'Saving...' : entry ? 'Save' : 'Create'}
-            </Button>
+            </button>
           </div>
         </div>
 

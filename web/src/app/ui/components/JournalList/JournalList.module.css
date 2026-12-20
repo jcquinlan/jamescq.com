@@ -1,94 +1,28 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   JournalList Component — Warm Rock Minimalist
-   Clean list of journal entries
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* What the signed-in list adds to the public blog's rows
+   (styles/PostCard.module.css): whether each post is public yet. */
 
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  background: var(--border-base);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
+.public,
+.draft {
+  display: block;
+  font-weight: 700;
 }
 
-.newButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-4);
-  background: var(--bg-elevated);
-  border: none;
-  font-family: inherit;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--accent-blue);
-  cursor: pointer;
-  transition:
-    background var(--transition-base),
-    color var(--transition-base);
+.public {
+  color: var(--magnet-green);
 }
 
-.newButton:hover {
-  background: var(--bg-surface);
-  color: var(--accent-blue-hover);
-}
-
-.entry {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  background: var(--bg-elevated);
-  border: none;
-  text-align: left;
-  font-family: inherit;
-  cursor: pointer;
-  transition:
-    background var(--transition-base);
-}
-
-.entry:hover {
-  background: var(--bg-surface);
-}
-
-.titleRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.title {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--fg-base);
-  letter-spacing: var(--tracking-normal);
-}
-
-.publicBadge {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--accent-green);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-widest);
-}
-
-.preview {
-  font-size: var(--text-xs);
-  color: var(--fg-subtle);
-  line-height: var(--leading-relaxed);
-}
-
-.date {
-  font-size: var(--text-xs);
-  color: var(--fg-faint);
-  letter-spacing: var(--tracking-wide);
+.draft {
+  color: var(--quiet);
 }
 
 .empty {
-  padding: var(--space-8) var(--space-4);
-  text-align: center;
-  font-size: var(--text-sm);
-  color: var(--fg-subtle);
-  background: var(--bg-elevated);
+  color: var(--quiet);
+}
+
+@media (max-width: 640px) {
+  .public,
+  .draft {
+    display: inline;
+    margin-left: 0.75rem;
+  }
 }

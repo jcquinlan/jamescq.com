@@ -1,18 +1,55 @@
-.title {
-  font-size: var(--text-lg);
-  font-weight: 600;
-  color: var(--fg-base);
-  margin-bottom: var(--space-5);
+.login {
+  max-width: 22rem;
+}
+
+.heading {
+  font-size: clamp(1.75rem, 5vw, 2.375rem);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 2rem;
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.field {
+  width: 100%;
+  font-size: 0.875rem;
+  color: var(--quiet);
+}
+
+/* A line to write on, like the mailing list signup. */
+.field input {
+  display: block;
+  width: 100%;
+  height: 2.5rem;
+  padding: 0 0.15rem;
+  font: inherit;
+  font-size: 1rem;      /* below 16px, iPhones zoom the page in when the field is tapped */
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+}
+
+/* The line thickens instead of a ring being drawn around it. */
+.field input:focus-visible {
+  outline: none;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.submit {
+  height: 2.5rem;
+  padding: 0 0.9rem;
+  font-weight: 700;
 }
 
 .error {
-  font-size: var(--text-sm);
-  color: var(--accent-pink);
-  margin: 0;
+  font-size: 0.875rem;
+  color: var(--magnet-red);
 }

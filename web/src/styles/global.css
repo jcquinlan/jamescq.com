@@ -1,11 +1,10 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   jamescq.com — Warm Rock Design System
-   Minimalist earth tones. Sandstone, terracotta, sage.
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* Reset, spacing and type scales for every page. Colours and the typeface
+   are in site.css. */
 
 /* ─── Font ──────────────────────────────────────────────────────────────────── */
-/* Inter, served from this site. One file holds every weight. BaseLayout.astro
-   preloads the first one; the second is only fetched for accented letters. */
+/* Inter, served from this site. Only the fridge uses it now, for the print on
+   its labels (src/fridge/main.js loads it). One file holds every weight; the
+   second is only fetched for accented letters. */
 @font-face {
   font-family: 'Inter';
   font-style: normal;
@@ -25,9 +24,6 @@
 
 /* ─── CSS Custom Properties ─────────────────────────────────────────────────── */
 :root {
-  /* Typography */
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-
   /* Spacing Scale (8px base) */
   --space-1: 0.25rem;   /* 4px */
   --space-2: 0.5rem;    /* 8px */
@@ -77,113 +73,6 @@
   --radius-xl: 8px;
 }
 
-/* ─── Warm Rock Color Palette ─────────────────────────────────────────────── */
-/* Sandstone, terracotta, sage. Sun-warmed surfaces, natural and grounded. */
-:root {
-  /* Background Layers — Warm Stone */
-  --bg-base: #f5f0eb;           /* Light sandstone */
-  --bg-elevated: #faf8f5;       /* Warmer white for cards */
-  --bg-surface: #ede7df;        /* Sandstone surface */
-  --bg-muted: #e4dcd2;          /* Muted sandstone */
-  --bg-subtle: #d8cfc3;         /* Warm beige accent */
-
-  /* Foreground — Deep Warm Browns */
-  --fg-base: #3d352e;           /* Deep warm charcoal */
-  --fg-muted: #6b5f54;          /* Medium warm brown */
-  --fg-subtle: #9a8d80;         /* Light warm brown */
-  --fg-faint: #beb2a4;          /* Faint warm tone */
-
-  /* Border — Sandstone Edge */
-  --border-base: #e0d7cc;       /* Warm border */
-  --border-muted: #d2c7ba;      /* Slightly deeper */
-  --border-subtle: #c4b8aa;     /* Subtle accent border */
-  --border-accent: #b5a898;     /* Stronger definition */
-
-  /* ─── Accent Colors — Earthy, Muted, Natural ──────────────────────────── */
-
-  /* Sage — Success/Running */
-  --accent-mint: #6b8f5e;
-  --accent-mint-soft: #a8c9a0;
-  --accent-mint-bg: #edf5eb;
-  --accent-mint-glow: rgba(107, 143, 94, 0.12);
-
-  /* Rust — Error/Stopped */
-  --accent-coral: #b85450;
-  --accent-coral-soft: #d9a5a3;
-  --accent-coral-bg: #f5eaea;
-  --accent-coral-glow: rgba(184, 84, 80, 0.12);
-
-  /* Amber — Warning */
-  --accent-peach: #b8873e;
-  --accent-peach-soft: #d9be8e;
-  --accent-peach-bg: #f7f0e3;
-  --accent-peach-glow: rgba(184, 135, 62, 0.12);
-
-  /* Terracotta — Primary accent */
-  --accent-blue: #b5694d;
-  --accent-blue-soft: #d4a68f;
-  --accent-blue-bg: #f5ece7;
-  --accent-blue-glow: rgba(181, 105, 77, 0.12);
-  --accent-blue-hover: #a25c42;
-
-  /* Warm Slate — Highlight/Special */
-  --accent-lavender: #7d7168;
-  --accent-lavender-soft: #b5aca4;
-  --accent-lavender-bg: #f0edea;
-  --accent-lavender-glow: rgba(125, 113, 104, 0.12);
-
-  /* Dusty Rose — Accent detail */
-  --accent-pink: #a67b7b;
-  --accent-pink-soft: #d1b5b5;
-  --accent-pink-bg: #f3ecec;
-
-  /* Stone Blue — Info */
-  --accent-sky: #7a8a96;
-  --accent-sky-soft: #b0bcc5;
-  --accent-sky-bg: #edf0f3;
-}
-
-/* ─── Dark Theme — Deep Warm Stone ────────────────────────────────────────── */
-[data-theme="dark"] {
-  /* Background Layers — Dark warm stone */
-  --bg-base: #1c1917;           /* Deep stone */
-  --bg-elevated: #292524;        /* Elevated stone */
-  --bg-surface: #1a1715;         /* Darker surface */
-  --bg-muted: #292524;           /* Muted layer */
-  --bg-subtle: #44403c;          /* Subtle stone */
-
-  /* Foreground — Light stone text */
-  --fg-base: #e7e5e4;            /* Primary text */
-  --fg-muted: #d6d3d1;           /* Secondary text */
-  --fg-subtle: #a8a29e;          /* Tertiary text */
-  --fg-faint: #78716c;           /* Faint text */
-
-  /* Border — Dark stone edge */
-  --border-base: #292524;
-  --border-muted: #44403c;
-  --border-subtle: #57534e;
-  --border-accent: #78716c;
-
-  /* Accent backgrounds — Muted for dark context */
-  --accent-mint-bg: rgba(168, 201, 160, 0.08);
-  --accent-mint-glow: rgba(168, 201, 160, 0.15);
-
-  --accent-coral-bg: rgba(217, 165, 163, 0.08);
-  --accent-coral-glow: rgba(217, 165, 163, 0.15);
-
-  --accent-peach-bg: rgba(217, 190, 142, 0.08);
-  --accent-peach-glow: rgba(217, 190, 142, 0.15);
-
-  --accent-blue-bg: rgba(212, 166, 143, 0.08);
-  --accent-blue-glow: rgba(212, 166, 143, 0.15);
-
-  --accent-lavender-bg: rgba(181, 172, 164, 0.08);
-  --accent-lavender-glow: rgba(181, 172, 164, 0.15);
-
-  --accent-pink-bg: rgba(209, 181, 181, 0.08);
-  --accent-sky-bg: rgba(176, 188, 197, 0.08);
-}
-
 /* ─── Base Reset ────────────────────────────────────────────────────────────── */
 *,
 *::before,
@@ -201,35 +90,19 @@ html {
 }
 
 body {
-  font-family: var(--font-body);
-  font-size: var(--text-base);
   font-weight: 400;
   line-height: var(--leading-relaxed);
-  letter-spacing: var(--tracking-normal);
-  color: var(--fg-base);
-  background: var(--bg-base);
   transition: background-color var(--transition-slow), color var(--transition-slow);
 }
 
-/* ─── Selection — Warm sand highlight ─────────────────────────────────────── */
-::selection {
-  background: var(--accent-blue-soft);
-  color: var(--fg-base);
-}
-
-::-moz-selection {
-  background: var(--accent-blue-soft);
-  color: var(--fg-base);
-}
-
-/* ─── Focus States — Terracotta ring ──────────────────────────────────────── */
+/* ─── Focus States ────────────────────────────────────────────────────────── */
 :focus-visible {
-  outline: 2px solid var(--accent-blue);
+  outline: 2px solid var(--link);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
 
-/* ─── Scrollbar — Warm stone ──────────────────────────────────────────────── */
+/* ─── Scrollbar ───────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -240,12 +113,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-subtle);
+  background: var(--rule);
   border-radius: var(--radius-base);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--border-accent);
+  background: var(--quiet);
 }
 
 /* ─── Utilities ─────────────────────────────────────────────────────────────── */

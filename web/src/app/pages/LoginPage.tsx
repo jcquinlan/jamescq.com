@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { authClient, useSession } from '../lib/auth-client'
 import { UMAMI_DISABLED_FLAG } from '../../scripts/analytics'
-import { Card, Button, Input } from '../ui'
 import styles from './LoginPage.module.css'
 
 export default function LoginPage() {
@@ -41,29 +40,35 @@ export default function LoginPage() {
   }
 
   return (
-    <Card>
-      <h2 className={styles.title}>Sign in</h2>
+    <div className={styles.login}>
+      <h1 className={styles.heading}>Sign in</h1>
       <form onSubmit={handleSubmit} className={styles.form}>
-        <Input
-          label="Email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          autoFocus
-        />
-        <Input
-          label="Password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        {error && <p className={styles.error}>{error}</p>}
-        <Button type="submit" variant="primary" disabled={loading}>
+        <label className={styles.field}>
+          Email
+          <input
+            type="email"
+            autoComplete="username"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoFocus
+          />
+        </label>
+        <label className={styles.field}>
+          Password
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </label>
+        {error && <p className={styles.error} role="alert">{error}</p>}
+        <button type="submit" className={`slip ${styles.submit}`} disabled={loading}>
           {loading ? 'Signing in...' : 'Sign in'}
-        </Button>
+        </button>
       </form>
-    </Card>
+    </div>
   )
 }

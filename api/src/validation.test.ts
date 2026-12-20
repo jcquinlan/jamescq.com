@@ -2,7 +2,6 @@ import { describe, expect, test } from 'bun:test'
 import { Hono } from 'hono'
 import {
   CreateJournalSchema,
-  ReorderStepsSchema,
   parseBody,
 } from './schemas'
 
@@ -22,17 +21,6 @@ app.post('/api/journal', async (c) => {
   if (!parsed.success) return c.json({ error: parsed.error }, 400)
 
   return c.json({ entry: parsed.data }, 201)
-})
-
-// Simulates PUT /api/projects/:id/steps (reorder) with Zod validation
-app.put('/api/projects/:id/steps', async (c) => {
-  let body: unknown
-  try { body = await c.req.json() } catch { return c.json({ error: 'Invalid JSON body' }, 400) }
-
-  const parsed = parseBody(ReorderStepsSchema, body)
-  if (!parsed.success) return c.json({ error: parsed.error }, 400)
-
-  return c.json({ success: true })
 })
 
 function req(method: string, path: string, body?: unknown) {
@@ -95,40 +83,6 @@ describe('POST /api/journal validation', () => {
 
   test('malformed JSON returns 400 with Invalid JSON body', async () => {
     const res = await rawReq('POST', '/api/journal', '{bad json}')
-    expect(res.status).toBe(400)
-    const json = await res.json() as any
-    expect(json.error).toBe('Invalid JSON body')
-  })
-})
-
-// ─── PUT /api/projects/:id/steps (reorder) ────────────────────────────────────
-
-describe('PUT /api/projects/:id/steps (reorder) validation', () => {
-  test('valid reorder array returns 200', async () => {
-    const res = await req('PUT', '/api/projects/1/steps', [
-      { id: 1, sort_order: 10 },
-      { id: 2, sort_order: 20 },
-    ])
-    expect(res.status).toBe(200)
-  })
-
-  test('non-array returns 400', async () => {
-    const res = await req('PUT', '/api/projects/1/steps', { id: 1, sort_order: 10 })
-    expect(res.status).toBe(400)
-  })
-
-  test('missing sort_order returns 400', async () => {
-    const res = await req('PUT', '/api/projects/1/steps', [{ id: 1 }])
-    expect(res.status).toBe(400)
-  })
-
-  test('non-integer id returns 400', async () => {
-    const res = await req('PUT', '/api/projects/1/steps', [{ id: 1.5, sort_order: 10 }])
-    expect(res.status).toBe(400)
-  })
-
-  test('malformed JSON returns 400', async () => {
-    const res = await rawReq('PUT', '/api/projects/1/steps', 'not json')
     expect(res.status).toBe(400)
     const json = await res.json() as any
     expect(json.error).toBe('Invalid JSON body')

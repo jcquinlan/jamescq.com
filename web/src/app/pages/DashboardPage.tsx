@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react'
-import { Card, Badge, ContainerItem, Stat } from '../ui'
 import styles from './DashboardPage.module.css'
 
 interface Container {
@@ -72,49 +71,51 @@ export default function DashboardPage() {
     })
   }
 
+  const stats = system && [
+    ['Uptime', system.uptime],
+    ['Memory', `${system.memory.percent}%`],
+    ['Load', system.load],
+    ['Disk', system.disk.percent],
+  ]
+
   return (
     <>
-      <div className={styles.statusRow}>
-        <Badge variant={error ? 'error' : 'success'}>
-          {error ? 'offline' : `${runningCount} active`}
-        </Badge>
-      </div>
+      <h1 className={styles.heading}>Dashboard</h1>
+      <p className={styles.now}>
+        <time>{formatTime(time)}</time>, {formatDate(time)}.{' '}
+        {error
+          ? <span className={styles.down}>{error}.</span>
+          : `${runningCount} of ${containers.length} containers running.`}
+      </p>
 
-      <Card className={styles.timeCard}>
-        <time className={styles.time} data-time={formatTime(time)}>
-          {formatTime(time)}
-        </time>
-        <p className={styles.date}>
-          {formatDate(time)}
-        </p>
-      </Card>
-
-      {system && (
-        <Card>
+      {stats && (
+        <section className={styles.section}>
           <h2 className={styles.sectionTitle}>System</h2>
           <dl className={styles.stats}>
-            <Stat label="Uptime" value={system.uptime} />
-            <Stat label="Memory" value={`${system.memory.percent}%`} />
-            <Stat label="Load" value={system.load} />
-            <Stat label="Disk" value={system.disk.percent} />
+            {stats.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
           </dl>
-        </Card>
+        </section>
       )}
 
       {containers.length > 0 && (
-        <Card>
+        <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Containers</h2>
-          <div className={styles.containerList}>
+          <ul className={styles.containers}>
             {containers.map((c) => (
-              <ContainerItem key={c.id}>
-                <span className={styles.containerName}>{c.name}</span>
-                <Badge variant={c.state === 'running' ? 'success' : 'error'}>
+              <li key={c.id}>
+                {c.name}
+                <span className={c.state === 'running' ? styles.up : styles.down}>
                   {c.state === 'running' ? 'running' : 'stopped'}
-                </Badge>
-              </ContainerItem>
+                </span>
+              </li>
             ))}
-          </div>
-        </Card>
+          </ul>
+        </section>
       )}
     </>
   )
