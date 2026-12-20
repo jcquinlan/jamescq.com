@@ -6,8 +6,6 @@ import Link from '@tiptap/extension-link'
 import TaskList from '@tiptap/extension-task-list'
 import TaskItem from '@tiptap/extension-task-item'
 import { Markdown } from 'tiptap-markdown'
-import { ThemeToggle } from '../ThemeToggle/ThemeToggle'
-import { useTheme } from '../../../hooks/useTheme'
 import styles from './JournalEditor.module.css'
 
 export interface JournalEntry {
@@ -119,7 +117,6 @@ export const JournalEditor = forwardRef<HTMLDivElement, JournalEditorProps>(
     const excerptRef = useRef('')
     const onChangeRef = useRef(onChange)
     const isInitializingRef = useRef(false)
-    const { theme, toggleTheme } = useTheme()
 
     useEffect(() => {
       onChangeRef.current = onChange
@@ -236,7 +233,7 @@ export const JournalEditor = forwardRef<HTMLDivElement, JournalEditorProps>(
     const isValid = title.trim() && contentRef.current.trim()
 
     return (
-      <div ref={ref} className={`${styles.editor} ${className || ''}`} {...props}>
+      <div ref={ref} className={className} {...props}>
         <div className={styles.toolbar}>
           <button
             type="button"
@@ -265,7 +262,6 @@ export const JournalEditor = forwardRef<HTMLDivElement, JournalEditorProps>(
             {autoSaveStatus === 'error' && (
               <span className={`${styles.autoSaveStatus} ${styles.autoSaveError}`}>Save failed</span>
             )}
-            <ThemeToggle theme={theme} onToggle={toggleTheme} />
             {entry && onDelete && (
               <button
                 type="button"
@@ -286,7 +282,7 @@ export const JournalEditor = forwardRef<HTMLDivElement, JournalEditorProps>(
           </div>
         </div>
 
-        <div className={styles.body}>
+        <div>
           <input
             type="text"
             value={title}

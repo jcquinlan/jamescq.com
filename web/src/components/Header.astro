@@ -1,13 +1,26 @@
 ---
-// Header of the public pages: site name, links to the main pages, the radio's
-// switch and the theme toggle. Sign-in is not linked from here on purpose; the page is at /login.
+// The one header of every page but home: site name, links, the radio's switch
+// and the theme toggle. The signed-in pages (src/app/) use it too, with their
+// own links and a Sign out button. Sign-in is not linked from here on purpose;
+// the page is at /login.
 import styles from '../styles/PageLayout.module.css'
 
-const links = [
-  { label: 'Blog', href: '/blog' },
-  { label: 'About', href: '/about' },
-  { label: 'Links', href: '/links' },
-]
+interface Props {
+  // True on the pages only the signed-in owner sees.
+  signedIn?: boolean
+}
+const { signedIn = false } = Astro.props
+
+const links = signedIn
+  ? [
+      { label: 'Blog posts', href: '/journal' },
+      { label: 'Dashboard', href: '/dashboard' },
+    ]
+  : [
+      { label: 'Blog', href: '/blog' },
+      { label: 'About', href: '/about' },
+      { label: 'Links', href: '/links' },
+    ]
 // A post counts as being in the blog.
 const path = Astro.url.pathname
 ---
@@ -41,12 +54,14 @@ const path = Astro.url.pathname
         <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
       </svg>
   </button>
+  {signedIn && <button id="sign-out" type="button" class:list={['slip', styles.signOut]}>Sign out</button>}
   </div>
 </header>
 
 <script>
   // Pages change without a reload (ClientRouter in layouts/BaseLayout.astro), so
   // this script runs once, and sets up the header of each page as it arrives.
+  // The signed-in pages have no ClientRouter; see the end of this script.
   import * as radio from '../fridge/radio-sound.js'
   import { trackOnce } from '../scripts/analytics'
 
@@ -96,7 +111,7 @@ const path = Astro.url.pathname
     })
   }
 
-  document.addEventListener('astro:page-load', () => {
+  function setUp() {
     // From any page but home, the radio is in the next room.
     radio.nextRoom(location.pathname !== '/')
     const wordmark = document.querySelector('#wordmark')
@@ -119,5 +134,18 @@ const path = Astro.url.pathname
     })
 
     wordmark.addEventListener('mouseenter', () => scramble([...wordmark.querySelectorAll('span')]))
-  })
+
+    // Only on the signed-in pages. The sign-in code is fetched when the button
+    // is pressed, so the public pages never load it.
+    document.querySelector('#sign-out')?.addEventListener('click', async () => {
+      const { authClient } = await import('../app/lib/auth-client')
+      await authClient.signOut()
+      location.assign('/')
+    })
+  }
+
+  document.addEventListener('astro:page-load', setUp)
+  // ClientRouter is what sends astro:page-load, and it marks the pages it is on
+  // with this <meta>. A page without it (the signed-in app) is set up now.
+  if (!document.querySelector('meta[name="astro-view-transitions-enabled"]')) setUp()
 </script>

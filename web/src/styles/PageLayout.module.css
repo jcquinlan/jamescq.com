@@ -72,6 +72,12 @@
   display: none;
 }
 
+/* Only in the signed-in pages' header. */
+.signOut {
+  height: 2.5rem;
+  padding: 0 0.9rem;
+}
+
 .footer {
   display: flex;
   justify-content: center;

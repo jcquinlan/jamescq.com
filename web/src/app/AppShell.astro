@@ -1,9 +1,16 @@
 ---
-// The page every app route renders: the layout plus the React app, which
-// runs in the browser only. App pages are kept out of search results.
-import BaseLayout from '../layouts/BaseLayout.astro'
+// The page every app route renders: the site's frame and header, plus the
+// React app, which runs in the browser only. App pages are kept out of search
+// results.
+import PageLayout from '../layouts/PageLayout.astro'
 import App from './App'
+
+interface Props {
+  // False only for /login, which gets the public header.
+  signedIn?: boolean
+}
+const { signedIn = true } = Astro.props
 ---
-<BaseLayout app noindex>
+<PageLayout app noindex signedIn={signedIn}>
   <App client:only="react" />
-</BaseLayout>
+</PageLayout>

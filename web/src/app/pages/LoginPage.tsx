@@ -1,21 +1,20 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { authClient, useSession } from '../lib/auth-client'
 import { UMAMI_DISABLED_FLAG } from '../../scripts/analytics'
 import styles from './LoginPage.module.css'
 
 export default function LoginPage() {
-  const navigate = useNavigate()
   const { data: session } = useSession()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
-  // Already signed in: go straight to the dashboard.
+  // Already signed in: go straight to the dashboard. A full page load, so that
+  // Astro draws the signed-in header.
   useEffect(() => {
-    if (session) navigate('/dashboard', { replace: true })
-  }, [session, navigate])
+    if (session) window.location.replace('/dashboard')
+  }, [session])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -36,7 +35,7 @@ export default function LoginPage() {
 
     // Only the site owner signs in, so stop counting this browser's visits.
     localStorage.setItem(UMAMI_DISABLED_FLAG, '1')
-    navigate('/dashboard')
+    window.location.assign('/dashboard')
   }
 
   return (
