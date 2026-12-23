@@ -12,12 +12,13 @@ describe('migration completeness', () => {
     expect(existsSync(resolve(root, 'scripts/db/init/07-blog.sql'))).toBe(true)
   })
 
-  test('migration files are numbered 01-09 sequentially', () => {
+  // No fixed count, so adding a migration does not break this test.
+  test('migration files are numbered from 01 with no gaps', () => {
     const files = readdirSync(resolve(root, 'scripts/db/init'))
       .filter(f => f.endsWith('.sql'))
       .sort()
     const numbers = files.map(f => f.match(/^(\d+)/)?.[1]).filter(Boolean)
-    expect(numbers).toEqual(['01', '02', '03', '04', '05', '06', '07', '08', '09'])
+    expect(numbers).toEqual(files.map((_, i) => String(i + 1).padStart(2, '0')))
   })
 })
 
