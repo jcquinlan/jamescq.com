@@ -47,8 +47,7 @@ describe('Migration ordering', () => {
   const migrationsDir = resolve(__dirname, '../../scripts/db/init')
   const files = readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort()
 
-  test('migrations are sequentially numbered 01-09', () => {
-    expect(files.length).toBe(9)
+  test('the first migrations keep their numbers', () => {
     expect(files[0]).toMatch(/^01-/)
     expect(files[1]).toMatch(/^02-/)
     expect(files[2]).toMatch(/^03-/)

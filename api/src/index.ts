@@ -12,6 +12,7 @@ import {
 } from './schemas'
 import { generateExcerpt, calculateReadingTime } from './blog-helpers'
 import { subscribeRoute } from './subscribe'
+import { kitchenRoutes } from './kitchen'
 
 // ─── Typed Hono app with session variables ─────────────────────────────────
 type SessionUser = typeof auth.$Infer.Session.user
@@ -175,6 +176,10 @@ app.get('/api/health', (c) => c.json({ status: 'ok' }))
 
 // ─── Public: mailing list signup ────────────────────────────────────────────
 app.route('/api/subscribe', subscribeRoute)
+
+// ─── Protected: recipes, meal plan, grocery list ────────────────────────────
+app.use('/api/kitchen/*', requireAuth)
+app.route('/api/kitchen', kitchenRoutes(sql))
 
 // ─── Blog posts CRUD — reads are visibility-aware, writes require auth ─────────
 
